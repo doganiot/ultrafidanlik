@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}İş Yönetimi - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-cogs"></i> İş Yönetimi
+                    </h1>
+                    <p class="text-muted mb-0">İşlerinizi görüntüleyin, ekleyin ve yönetin</p>
+                </div>
+                <div>
+                    <a href="{% url 'main:ana_sayfa' %}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-home"></i> Ana Sayfa
+                    </a>
+                    <a href="{% url 'main:is_listesi' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-list"></i> İş Listesi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarih Filtresi -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label for="tarih-filter" class="form-label">
+                                <i class="fas fa-calendar-day"></i> İş Tarihi
+                            </label>
+                            <input type="date" class="form-control" id="tarih-filter" name="tarih"
+                                   value="{{ secili_tarih|date:'Y-m-d' }}" max="{{ bugun|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Filtrele
+                            </button>
+                            {% if secili_tarih != bugun %}
+                            <a href="{% url 'main:is_yonetimi' %}" class="btn btn-outline-secondary ms-2">
+                                <i class="fas fa-calendar-check"></i> Bugün
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-5 text-end">
+                            <h5 class="mb-0 text-primary">
+                                <i class="fas fa-calendar-alt"></i>
+                                {{ secili_tarih|date:"d.m.Y - l" }}
+                                {% if secili_tarih == bugun %}
+                                <span class="badge bg-success">Bugün</span>
+                                {% elif secili_tarih > bugun %}
+                                <span class="badge bg-warning">Gelecek</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Geçmiş</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sol Taraf - İş Listesi -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-tasks"></i> Mevcut İşler
+                    </h5>
+                    <span class="badge bg-light text-dark">{{ isler|length }} iş</span>
+                </div>
+                <div class="card-body">
+                    {% if isler %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>İş</th>
+                                        <th>İşçi</th>
+                                        <th>Parsel</th>
+                                        <th>Tarih</th>
+                                        <th>Durum</th>
+                                        <th>Süre</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for is_obj in isler %}
+                                    <tr class="{% if is_obj.sure_asimi_mi %}table-warning{% endif %}">
+                                        <td>
+                                            <div>
+                                                <strong>{{ is_obj.baslik }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ is_obj.is_turu.isim }} ({{ is_obj.is_turu.get_kategori_display }})</small>
+                                            </div>
+                                        </td>
+                                        <td>{{ is_obj.isci.ad_soyad }}</td>
+                                        <td>
+                                            {% if is_obj.parsel %}
+                                                Parsel {{ is_obj.parsel.parsel_no }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge
+                                                {% if is_obj.is_tarihi == bugun %}bg-success
+                                                {% elif is_obj.is_tarihi > bugun %}bg-warning
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ is_obj.is_tarihi|date:"d.m.Y" }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge
+                                                {% if is_obj.durum == 'planlanmis' %}bg-secondary
+                                                {% elif is_obj.durum == 'devam_ediyor' %}bg-success
+                                                {% elif is_obj.durum == 'tamamlandi' %}bg-primary
+                                                {% else %}bg-danger{% endif %}">
+                                                {{ is_obj.get_durum_display }}
+                                            </span>
+                                            {% if is_obj.sure_asimi_mi %}
+                                                <br><small class="text-danger"><i class="fas fa-exclamation-triangle"></i> Süre aşımı!</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ is_obj.tahmini_sure }}dk</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'main:is_durum_guncelle' is_obj.id %}" class="btn btn-sm btn-outline-primary" title="Durum Güncelle">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form method="post" class="d-inline" onsubmit="return confirm('Bu işi silmek istediğinizden emin misiniz?');">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="delete" value="{{ is_obj.id }}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="İşi Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if isler|length >= 50 %}
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle"></i> Son 50 iş gösteriliyor. Daha fazla iş için <a href="{% url 'main:is_listesi' %}">İş Listesi</a> sayfasını ziyaret edin.
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Henüz iş bulunmuyor</h5>
+                            <p class="text-muted">Aşağıdaki form ile yeni iş ekleyebilirsiniz.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf - Yeni İş Ekleme Formu -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-plus"></i> Yeni İş Ekle
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="is-ekleme-formu">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="is_tarihi" class="form-label">
+                                <i class="fas fa-calendar-day"></i> İş Tarihi <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" class="form-control" id="is_tarihi" name="is_tarihi"
+                                   value="{{ secili_tarih|date:'Y-m-d' }}" required>
+                            <small class="form-text text-muted">İşin hangi gün yapılacağını belirtin</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="is_turu" class="form-label">
+                                <i class="fas fa-tasks"></i> İş Türü <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="is_turu" name="is_turu" required>
+                                <option value="">İş türü seçin...</option>
+                                {% for is_turu in is_turleri %}
+                                <option value="{{ is_turu.id }}" data-sure="{{ is_turu.tahmini_sure }}">{{ is_turu.isim }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">Fidanlık işlerinden uygun olanı seçin</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="isci" class="form-label">
+                                <i class="fas fa-user"></i> İşçi <span class="text-danger">*</span>
+                                <small class="text-muted">({{ isciler|length }} işçi müsait)</small>
+                            </label>
+                            <select class="form-select" id="isci" name="isci" required>
+                                <option value="">İşçi seçin...</option>
+                                {% for isci in isciler %}
+                                <option value="{{ isci.id }}">{{ isci.ad_soyad }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if not isciler %}
+                            <small class="text-warning">
+                                <i class="fas fa-info-circle"></i> Bu tarihte tüm işçiler iş almış durumda.
+                            </small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tahmini_sure" class="form-label">
+                                <i class="fas fa-clock"></i> Tahmini Süre (saat) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" class="form-control" id="tahmini_sure" name="tahmini_sure"
+                                   min="0.1" max="24" step="0.1" value="1" required>
+                            <small class="form-text text-muted">Saat cinsinden girin (ör: 1.5 = 1.5 saat)</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> İşi Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bilgilendirme Kartı -->
+            <div class="card mt-3 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle"></i> İş Yönetimi İpuçları
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li><strong>Zorunlu Alanlar:</strong> İş tarihi, iş türü, işçi ve tahmini süre zorunludur.</li>
+                        <li><strong>Günlük İş Yönetimi:</strong> İşler günlük olarak verilir ve takip edilir.</li>
+                        <li><strong>Tarih Filtresi:</strong> Üstteki tarih seçici ile farklı günlerin işlerini görebilirsiniz.</li>
+                        <li><strong>Akıllı İşçi Listesi:</strong> Sadece seçili tarihte iş almamış işçiler gösterilir.</li>
+                        <li><strong>Otomatik Başlık:</strong> "İş Türü - İşçi Adı" formatında otomatik oluşturulur.</li>
+                        <li><strong>Süre Birimi:</strong> Saat cinsinden girin (ör: 1.5 = 1.5 saat).</li>
+                        <li><strong>Otomatik Süre:</strong> İş türü seçildiğinde varsayılan süre otomatik doldurulur.</li>
+                        <li><strong>Günlük Kayıt:</strong> Tüm işler tarih bazlı olarak kaydedilir.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form doğrulama ve geliştirmeler
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('is-ekleme-formu');
+        const sureInput = document.getElementById('tahmini_sure');
+
+        // Süre kontrolü
+        sureInput.addEventListener('input', function() {
+            const value = parseFloat(this.value);
+            if (value < 0.1) {
+                this.value = 0.1;
+            } else if (value > 24) {
+                this.value = 24;
+            }
+        });
+
+        // Form gönderimi öncesi kontrol
+        form.addEventListener('submit', function(e) {
+            const isTarihi = document.getElementById('is_tarihi').value;
+            const isTuru = document.getElementById('is_turu').value;
+            const isci = document.getElementById('isci').value;
+            const sure = sureInput.value;
+
+            if (!isTarihi || !isTuru || !isci || !sure) {
+                e.preventDefault();
+                alert('Lütfen tüm zorunlu alanları doldurun!');
+                return false;
+            }
+
+            // Loading göstergesi
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+            submitBtn.disabled = true;
+        });
+
+        // İş türü değişikliğinde varsayılan süre otomatik doldurma
+        document.getElementById('is_turu').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value && selectedOption.dataset.sure) {
+                const sureDakika = parseInt(selectedOption.dataset.sure);
+                const sureSaat = (sureDakika / 60).toFixed(1);
+                sureInput.value = sureSaat;
+            }
+        });
+    });
+</script>
+
+{% endblock %}
+

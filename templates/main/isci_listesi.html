@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}İşçi Yönetimi - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-users"></i> İşçi Yönetimi
+                    </h1>
+                    <p class="text-muted mb-0">Fidanlık çalışanları ve iş takibi</p>
+                </div>
+                <a href="{% url 'main:is_ekle' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Yeni İş Ekle
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-user-check"></i> Aktif İşçi
+                            </h5>
+                            <h2 class="mb-0">{{ aktif_isci_sayisi }}</h2>
+                        </div>
+                        <i class="fas fa-user-check fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-users"></i> Toplam İşçi
+                            </h5>
+                            <h2 class="mb-0">{{ toplam_isci }}</h2>
+                        </div>
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-user-times"></i> Pasif İşçi
+                            </h5>
+                            <h2 class="mb-0">{{ toplam_isci|add:aktif_isci_sayisi|add:"-1" }}</h2>
+                        </div>
+                        <i class="fas fa-user-times fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- İşçi Listesi -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list"></i> İşçi Listesi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if isciler %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Ad Soyad</th>
+                                    <th>Uzmanlık</th>
+                                    <th>Telefon</th>
+                                    <th>Durum</th>
+                                    <th>İşe Başlama</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for isci in isciler %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-2">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{ isci.ad_soyad }}</strong>
+                                                {% if isci.uzmanlik == 'ustalik' %}
+                                                <br><small class="text-muted">Ustalık</small>
+                                                {% elif isci.uzmanlik == 'yonetici' %}
+                                                <br><small class="text-muted">Yönetici</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if isci.uzmanlik == 'beden_isci' %}
+                                            <span class="badge bg-secondary">Beden İşçi</span>
+                                        {% elif isci.uzmanlik == 'ustalik' %}
+                                            <span class="badge bg-primary">Ustalık</span>
+                                        {% elif isci.uzmanlik == 'makine_operatoru' %}
+                                            <span class="badge bg-info">Makine Operatörü</span>
+                                        {% elif isci.uzmanlik == 'yonetici' %}
+                                            <span class="badge bg-success">Yönetici</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if isci.telefon %}
+                                            <a href="tel:{{ isci.telefon }}" class="text-decoration-none">
+                                                <i class="fas fa-phone"></i> {{ isci.telefon }}
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if isci.aktif %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check"></i> Aktif
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-pause"></i> Pasif
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ isci.ise_baslama_tarihi|date:"d.m.Y" }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'main:isci_detay' isci.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> Detay
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-warning" onclick="isciDurumDegistir({{ isci.id }}, {{ isci.aktif|yesno:'false,true' }})">
+                                                <i class="fas fa-{{ isci.aktif|yesno:'play,pause' }}"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Uzmanlık Dağılımı -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-chart-pie"></i> Uzmanlık Dağılımı
+                                    </h6>
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-secondary">
+                                                {% for isci in isciler %}
+                                                    {% if isci.uzmanlik == 'beden_isci' %}
+                                                        {% if forloop.first %}1{% else %}{{ forloop.counter }}{% endif %}
+                                                    {% endif %}
+                                                {% empty %}0{% endfor %}
+                                            </div>
+                                            <small class="text-muted">Beden İşçi</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-primary">
+                                                {% for isci in isciler %}
+                                                    {% if isci.uzmanlik == 'ustalik' %}
+                                                        {% if forloop.first %}1{% else %}{{ forloop.counter }}{% endif %}
+                                                    {% endif %}
+                                                {% empty %}0{% endfor %}
+                                            </div>
+                                            <small class="text-muted">Ustalık</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-info">
+                                                {% for isci in isciler %}
+                                                    {% if isci.uzmanlik == 'makine_operatoru' %}
+                                                        {% if forloop.first %}1{% else %}{{ forloop.counter }}{% endif %}
+                                                    {% endif %}
+                                                {% empty %}0{% endfor %}
+                                            </div>
+                                            <small class="text-muted">Makine Operatörü</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-success">
+                                                {% for isci in isciler %}
+                                                    {% if isci.uzmanlik == 'yonetici' %}
+                                                        {% if forloop.first %}1{% else %}{{ forloop.counter }}{% endif %}
+                                                    {% endif %}
+                                                {% empty %}0{% endfor %}
+                                            </div>
+                                            <small class="text-muted">Yönetici</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">İşçi kaydı bulunamadı</h5>
+                        <p class="text-muted">Henüz hiç işçi eklenmemiş.</p>
+                        <a href="{% url 'admin:main_isci_add' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> İlk İşçi Kaydını Ekle
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Durum Değiştirme Modal -->
+<div class="modal fade" id="durumModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">İşçi Durumunu Değiştir</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="durumModalBody"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" id="durumBtn">Onayla</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.avatar-circle i {
+    font-size: 16px;
+}
+</style>
+
+<script>
+let seciliIsciId = null;
+let yeniDurum = null;
+
+function isciDurumDegistir(isciId, aktifDurum) {
+    seciliIsciId = isciId;
+    yeniDurum = !aktifDurum;
+
+    const durumText = yeniDurum ? 'aktif' : 'pasif';
+    const actionText = yeniDurum ? 'aktifleştir' : 'pasifleştirmek';
+
+    document.getElementById('durumModalBody').innerHTML = `
+        Bu işçiyi <strong>${durumText}</strong> yapmak istediğinizden emin misiniz?
+        <br><small class="text-muted">Bu işlem işçinin ${actionText} işlemini etkileyecektir.</small>
+    `;
+
+    const modal = new bootstrap.Modal(document.getElementById('durumModal'));
+    modal.show();
+}
+
+document.getElementById('durumBtn').addEventListener('click', function() {
+    if (seciliIsciId && yeniDurum !== null) {
+        // AJAX ile durum güncelleme
+        fetch(`/isci/${seciliIsciId}/durum/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ aktif: yeniDurum })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Durum güncellenirken hata oluştu.');
+            }
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            alert('Bir hata oluştu.');
+        });
+    }
+});
+</script>
+{% endblock %}

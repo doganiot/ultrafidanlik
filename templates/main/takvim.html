@@ -1,0 +1,799 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Kocakarı Takvimi - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık ve Güncel Durum -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-calendar-alt"></i> Kocakarı Takvimi - {{ yil }}
+                    </h1>
+                    <p class="text-muted mb-0">Geleneksel tarım takvimi ve dönem bilgileri</p>
+                </div>
+                <div class="text-end">
+                    <div class="card bg-light border-0">
+                        <div class="card-body p-2">
+                            <div class="small text-muted">Bugün</div>
+                            <div class="h6 mb-0 text-primary">
+                                {% now "d F Y" %}
+                            </div>
+                            <div class="small text-success">
+                                {% now "l, H:i" %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔥 İÇİNDEN GEÇTİĞİMİZ DÖNEM - EN ÜSTTE -->
+    {% if bugunku_donem %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-danger shadow-lg position-relative overflow-hidden">
+                <!-- Arka plan animasyonu -->
+                <div class="card-bg-animation"></div>
+
+                <div class="card-header bg-gradient-danger text-white position-relative">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 me-3">
+                                <i class="fas fa-fire fa-3x text-warning animate-pulse"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h2 class="mb-0 fw-bold display-6">
+                                    🔥 İÇİNDEN GEÇTİĞİMİZ DÖNEM
+                                </h2>
+                                <h3 class="mb-1 text-warning fw-bold">
+                                    {{ bugunku_donem.donem|title|upper }}
+                                </h3>
+                                <p class="mb-0 opacity-90 fs-5">
+                                    📅 {{ bugunku_donem.baslangic_tarih|date:"d F Y" }} - {{ bugunku_donem.bitis_tarih|date:"d F Y" }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            {% if bugunku_donem.onem_derecesi == 3 %}
+                                <div class="badge bg-light text-danger fs-4 px-4 py-2 fw-bold border border-danger">
+                                    <i class="fas fa-exclamation-triangle fa-2x me-2"></i>
+                                    <span class="fs-5">YÜKSEK ÖNEM</span>
+                                </div>
+                            {% elif bugunku_donem.onem_derecesi == 2 %}
+                                <div class="badge bg-light text-warning fs-4 px-4 py-2 fw-bold border border-warning">
+                                    <i class="fas fa-exclamation-circle fa-2x me-2"></i>
+                                    <span class="fs-5">ORTA ÖNEM</span>
+                                </div>
+                            {% else %}
+                                <div class="badge bg-light text-success fs-4 px-4 py-2 fw-bold border border-success">
+                                    <i class="fas fa-check fa-2x me-2"></i>
+                                    <span class="fs-5">DÜŞÜK ÖNEM</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body bg-light">
+                    <div class="row align-items-center">
+                        <!-- Dönem Açıklaması -->
+                        <div class="col-lg-8">
+                            <div class="alert alert-warning border-warning shadow-sm mb-0">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0 me-3 mt-1">
+                                        <i class="fas fa-info-circle fa-2x text-warning"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h5 class="alert-heading mb-2 text-warning fw-bold">
+                                            📝 DÖNEM AÇIKLAMASI
+                                        </h5>
+                                        <p class="mb-3 fs-6 lh-base">{{ bugunku_donem.aciklama }}</p>
+
+                                        <!-- Tarım Önerileri -->
+                                        <div class="bg-white rounded p-3 border">
+                                            <h6 class="text-success mb-3">
+                                                <i class="fas fa-lightbulb text-warning"></i> 🌱 TARIM ÖNERİLERİ
+                                            </h6>
+                                            <div class="row">
+                                                {% if "soğuk" in bugunku_donem.aciklama|lower or "don" in bugunku_donem.aciklama|lower %}
+                                                <div class="col-md-4 mb-2">
+                                                    <span class="badge bg-info p-2 fs-6 w-100">
+                                                        ❄️ Don koruması için örtü kullanın
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <span class="badge bg-info p-2 fs-6 w-100">
+                                                        🌡️ Sulama sıklığını azaltın
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <span class="badge bg-info p-2 fs-6 w-100">
+                                                        🪵 Fidanları rüzgardan koruyun
+                                                    </span>
+                                                </div>
+                                                {% endif %}
+                                                {% if "ısın" in bugunku_donem.aciklama|lower or "sıcak" in bugunku_donem.aciklama|lower %}
+                                                <div class="col-md-4 mb-2">
+                                                    <span class="badge bg-danger p-2 fs-6 w-100">
+                                                        🌞 Sulama sıklığını artırın
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <span class="badge bg-danger p-2 fs-6 w-100">
+                                                        🌳 Gölgeleme sağlayın
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <span class="badge bg-danger p-2 fs-6 w-100">
+                                                        💧 Toprak nemini kontrol edin
+                                                    </span>
+                                                </div>
+                                                {% endif %}
+                                                {% if "yağış" in bugunku_donem.aciklama|lower %}
+                                                <div class="col-md-6 mb-2">
+                                                    <span class="badge bg-primary p-2 fs-6 w-100">
+                                                        🌧️ Drenaj sistemini kontrol edin
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <span class="badge bg-primary p-2 fs-6 w-100">
+                                                        🦠 Hastalık önleme yapın
+                                                    </span>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mevsim İkonu ve Bilgiler -->
+                        <div class="col-lg-4 text-center">
+                            <div class="season-display">
+                                {% if "zemheri" in bugunku_donem.donem or "bocuk" in bugunku_donem.donem or "tahta" in bugunku_donem.donem %}
+                                    <div class="season-icon-wrapper winter">
+                                        <i class="fas fa-snowflake fa-6x text-info"></i>
+                                        <div class="season-text">
+                                            <h4 class="text-info fw-bold mb-0">❄️ KIŞ DÖNEMİ</h4>
+                                            <small class="text-muted">Soğuk Hava Koşulları</small>
+                                        </div>
+                                    </div>
+                                {% elif "cemre" in bugunku_donem.donem or "mart" in bugunku_donem.donem or "april" in bugunku_donem.donem %}
+                                    <div class="season-icon-wrapper spring">
+                                        <i class="fas fa-cloud-sun fa-6x text-warning"></i>
+                                        <div class="season-text">
+                                            <h4 class="text-warning fw-bold mb-0">🌸 İLKBAHAR</h4>
+                                            <small class="text-muted">Isınma Dönemi</small>
+                                        </div>
+                                    </div>
+                                {% elif "hidrellez" in bugunku_donem.donem or "agustos" in bugunku_donem.donem %}
+                                    <div class="season-icon-wrapper summer">
+                                        <i class="fas fa-sun fa-6x text-danger"></i>
+                                        <div class="season-text">
+                                            <h4 class="text-danger fw-bold mb-0">☀️ YAZ DÖNEMİ</h4>
+                                            <small class="text-muted">Sıcak Hava Koşulları</small>
+                                        </div>
+                                    </div>
+                                {% elif "pastirma" in bugunku_donem.donem %}
+                                    <div class="season-icon-wrapper autumn">
+                                        <i class="fas fa-leaf fa-6x text-success"></i>
+                                        <div class="season-text">
+                                            <h4 class="text-success fw-bold mb-0">🍂 SONBAHAR</h4>
+                                            <small class="text-muted">Geçiş Dönemi</small>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="season-icon-wrapper default">
+                                        <i class="fas fa-calendar-alt fa-6x text-secondary"></i>
+                                        <div class="season-text">
+                                            <h4 class="text-secondary fw-bold mb-0">📅 TARIM DÖNEMİ</h4>
+                                            <small class="text-muted">Özel Dönem</small>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Gün Sayısı -->
+                            <div class="mt-3">
+                                <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center shadow" style="width: 80px; height: 80px;">
+                                    <div class="text-center">
+                                        <div class="h4 mb-0 text-primary fw-bold">
+                                            {% with today=bugunku_donem.bitis_tarih|date:"d" bugun="today"|date:"d" %}
+                                                {% if today >= bugun %}
+                                                    {{ today|add:"0" }}
+                                                {% else %}
+                                                    {{ bugun }}
+                                                {% endif %}
+                                            {% endwith %}
+                                        </div>
+                                        <small class="text-muted">GÜN</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tüm Kocakarı Takvimi Listesi -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-week"></i> {{ yil }} YILI TAM KOCAKARI TAKVİMİ
+                    </h5>
+                    <small class="opacity-75">Geleneksel tarım dönemleri ve açıklamaları</small>
+                </div>
+                <div class="card-body p-0">
+                    {% if takvim_verileri %}
+                    <div class="list-group list-group-flush">
+                        {% for donem in takvim_verileri %}
+                        <div class="list-group-item {% if bugunku_donem and bugunku_donem.id == donem.id %}bg-warning bg-opacity-10 border-warning{% endif %}">
+                            <div class="row align-items-center">
+                                <!-- Dönem Adı ve İkon -->
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            {% if "zemheri" in donem.donem or "bocuk" in donem.donem or "tahta" in donem.donem %}
+                                                <i class="fas fa-snowflake fa-2x text-info"></i>
+                                            {% elif "cemre" in donem.donem or "mart" in donem.donem or "april" in donem.donem %}
+                                                <i class="fas fa-cloud-sun fa-2x text-warning"></i>
+                                            {% elif "hidrellez" in donem.donem or "agustos" in donem.donem %}
+                                                <i class="fas fa-sun fa-2x text-danger"></i>
+                                            {% elif "pastirma" in donem.donem %}
+                                                <i class="fas fa-leaf fa-2x text-success"></i>
+                                            {% else %}
+                                                <i class="fas fa-calendar-alt fa-2x text-secondary"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">{{ donem.donem|title }}</h6>
+                                            {% if bugunku_donem and bugunku_donem.id == donem.id %}
+                                                <small class="badge bg-warning text-dark">🔥 AKTİF DÖNEM</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tarih Aralığı -->
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="text-center">
+                                        <div class="fw-bold text-primary">{{ donem.baslangic_tarih|date:"d F" }}</div>
+                                        <div class="text-muted small">ile</div>
+                                        <div class="fw-bold text-primary">{{ donem.bitis_tarih|date:"d F Y" }}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Önem Derecesi -->
+                                <div class="col-md-2 col-lg-1 text-center">
+                                    {% if donem.onem_derecesi == 3 %}
+                                        <span class="badge bg-danger fs-6 px-2 py-1">
+                                            <i class="fas fa-exclamation-triangle"></i> YÜKSEK
+                                        </span>
+                                    {% elif donem.onem_derecesi == 2 %}
+                                        <span class="badge bg-warning fs-6 px-2 py-1">
+                                            <i class="fas fa-exclamation-circle"></i> ORTA
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success fs-6 px-2 py-1">
+                                            <i class="fas fa-check"></i> DÜŞÜK
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Detaylı Açıklama -->
+                                <div class="col-md-4 col-lg-5">
+                                    <p class="mb-2">{{ donem.aciklama }}</p>
+
+                                    <!-- Tarım Önerileri -->
+                                    <div class="small text-muted">
+                                        {% if "soğuk" in donem.aciklama|lower or "don" in donem.aciklama|lower %}
+                                            <span class="badge bg-info me-1">❄️ Soğuk Koruma</span>
+                                        {% endif %}
+                                        {% if "ısın" in donem.aciklama|lower or "sıcak" in donem.aciklama|lower %}
+                                            <span class="badge bg-danger me-1">🌞 Sulama Artışı</span>
+                                        {% endif %}
+                                        {% if "yağış" in donem.aciklama|lower %}
+                                            <span class="badge bg-primary me-1">🌧️ Drenaj Kontrolü</span>
+                                        {% endif %}
+                                        {% if "gün" in donem.aciklama|lower %}
+                                            <span class="badge bg-warning me-1">📅 Özel Gün</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Aksiyon -->
+                                <div class="col-md-12 col-lg-2 text-end">
+                                    {% if bugunku_donem and bugunku_donem.id == donem.id %}
+                                        <button class="btn btn-warning btn-sm" disabled>
+                                            <i class="fas fa-star"></i> Mevcut Dönem
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="showDetails('{{ donem.donem|title }}', '{{ donem.aciklama|escapejs }}', '{{ donem.baslangic_tarih|date:"d F Y" }}', '{{ donem.bitis_tarih|date:"d F Y" }}')">
+                                            <i class="fas fa-info-circle"></i> Detay
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">{{ yil }} yılı için takvim verisi bulunamadı</h5>
+                        <p class="text-muted">Admin panelinden Kocakarı takvimi dönemlerini ekleyebilirsiniz.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yıllık Takvim Zaman Çizelgesi -->
+    {% if takvim_verileri %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-timeline"></i> {{ yil }} Yılı Kocakarı Takvimi - Zaman Çizelgesi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for donem in takvim_verileri %}
+                        <div class="timeline-item {% if bugunku_donem and bugunku_donem.id == donem.id %}current{% endif %}">
+                            <div class="timeline-marker {% if donem.onem_derecesi == 3 %}bg-danger{% elif donem.onem_derecesi == 2 %}bg-warning{% else %}bg-success{% endif %}">
+                                {% if "zemheri" in donem.donem or "bocuk" in donem.donem or "tahta" in donem.donem %}
+                                    <i class="fas fa-snowflake"></i>
+                                {% elif "cemre" in donem.donem or "mart" in donem.donem or "april" in donem.donem %}
+                                    <i class="fas fa-sun"></i>
+                                {% elif "hidrellez" in donem.donem or "agustos" in donem.donem %}
+                                    <i class="fas fa-sun text-warning"></i>
+                                {% elif "pastirma" in donem.donem %}
+                                    <i class="fas fa-leaf"></i>
+                                {% else %}
+                                    <i class="fas fa-calendar"></i>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">{{ donem.donem|title }}</h6>
+                                        <small class="text-muted">{{ donem.baslangic_tarih|date:"d F" }} - {{ donem.bitis_tarih|date:"d F Y" }}</small>
+                                    </div>
+                                    <div>
+                                        {% if bugunku_donem and bugunku_donem.id == donem.id %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-star"></i> AKTİF DÖNEM
+                                            </span>
+                                        {% else %}
+                                            {% if donem.onem_derecesi == 3 %}
+                                                <span class="badge bg-danger">YÜKSEK ÖNEM</span>
+                                            {% elif donem.onem_derecesi == 2 %}
+                                                <span class="badge bg-warning">ORTA ÖNEM</span>
+                                            {% else %}
+                                                <span class="badge bg-success">DÜŞÜK ÖNEM</span>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <p class="mb-2 small">{{ donem.aciklama }}</p>
+
+                                <!-- Tarım Önerileri -->
+                                <div class="small">
+                                    <strong>🌱 Tarım Önerileri:</strong>
+                                    {% if "soğuk" in donem.aciklama|lower or "don" in donem.aciklama|lower %}
+                                        <span class="badge bg-info me-1">❄️ Don Koruması</span>
+                                    {% endif %}
+                                    {% if "ısın" in donem.aciklama|lower or "sıcak" in donem.aciklama|lower %}
+                                        <span class="badge bg-danger me-1">🌞 Sulama Artışı</span>
+                                    {% endif %}
+                                    {% if "yağış" in donem.aciklama|lower %}
+                                        <span class="badge bg-primary me-1">🌧️ Drenaj</span>
+                                    {% endif %}
+                                    {% if "gün" in donem.aciklama|lower %}
+                                        <span class="badge bg-warning me-1">📅 Özel Gün</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Takvim İstatistikleri -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">
+                        <i class="fas fa-chart-pie"></i> {{ yil }} Yılı Takvim Özeti
+                    </h6>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="h4 mb-1 text-primary">{{ takvim_verileri|length }}</div>
+                            <small class="text-muted">Toplam Dönem</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="h4 mb-1 text-danger">
+                                {% for donem in takvim_verileri %}
+                                    {% if donem.onem_derecesi == 3 %}
+                                        {% if forloop.first %}1{% else %}{{ forloop.counter }}{% endif %}
+                                    {% endif %}
+                                {% empty %}0{% endfor %}
+                            </div>
+                            <small class="text-muted">Yüksek Önemli Dönem</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="h4 mb-1 text-warning">
+                                {% for donem in takvim_verileri %}
+                                    {% if donem.onem_derecesi == 2 %}
+                                        {% if forloop.first %}1{% else %}{{ forloop.counter }}{% endif %}
+                                    {% endif %}
+                                {% empty %}0{% endfor %}
+                            </div>
+                            <small class="text-muted">Orta Önemli Dönem</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="h4 mb-1 text-success">
+                                {% for donem in takvim_verileri %}
+                                    {% if donem.onem_derecesi == 1 %}
+                                        {% if forloop.first %}1{% else %}{{ forloop.counter }}{% endif %}
+                                    {% endif %}
+                                {% empty %}0{% endfor %}
+                            </div>
+                            <small class="text-muted">Düşük Önemli Dönem</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Genel Tavsiyeler -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">
+                        <i class="fas fa-lightbulb text-warning"></i> Genel Tarımsal Tavsiyeler
+                    </h6>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <i class="fas fa-snowflake fa-2x text-info mb-2"></i>
+                            <h6>❄️ Soğuk Dönemler</h6>
+                            <small class="text-muted">Don koruması ve sulama azaltma</small>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-sun fa-2x text-warning mb-2"></i>
+                            <h6>🌞 Sıcak Dönemler</h6>
+                            <small class="text-muted">Sulama artırma ve gölgeleme</small>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-cloud-rain fa-2x text-primary mb-2"></i>
+                            <h6>🌧️ Yağış Dönemleri</h6>
+                            <small class="text-muted">Drenaj ve hastalık kontrolü</small>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-seedling fa-2x text-success mb-2"></i>
+                            <h6>🌱 Tarım Dönemleri</h6>
+                            <small class="text-muted">Ekim ve hasat optimizasyonu</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dönem Detay Modal -->
+<div class="modal fade" id="donemModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="donemModalTitle">
+                    <i class="fas fa-calendar-alt"></i> Dönem Detayları
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary"><i class="fas fa-calendar"></i> Tarih Aralığı</h6>
+                        <p id="donemTarih" class="fw-bold"></p>
+
+                        <h6 class="text-success mt-3"><i class="fas fa-info-circle"></i> Açıklaması</h6>
+                        <p id="donemAciklama"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-warning"><i class="fas fa-lightbulb"></i> Tarım Önerileri</h6>
+                        <div id="donemOneliler" class="mt-2"></div>
+
+                        <div class="alert alert-info mt-3">
+                            <h6><i class="fas fa-star"></i> Bu Dönemde Dikkat Edin!</h6>
+                            <ul id="donemUyari" class="mb-0 small">
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.calendar-icon {
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin: 0 auto;
+}
+
+.list-group-item:hover {
+    background-color: rgba(40, 167, 69, 0.05) !important;
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
+}
+
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333) !important;
+}
+
+/* Aktif Dönem Kartı Stilleri */
+.card-bg-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.1) 75%, transparent 75%, transparent);
+    background-size: 20px 20px;
+    animation: slide 3s linear infinite;
+    opacity: 0.3;
+}
+
+@keyframes slide {
+    0% { background-position: 0 0; }
+    100% { background-position: 20px 20px; }
+}
+
+.animate-pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.season-display {
+    position: relative;
+    display: inline-block;
+}
+
+.season-icon-wrapper {
+    position: relative;
+    display: inline-block;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+}
+
+.season-text {
+    margin-top: 15px;
+}
+
+/* Zaman Çizelgesi Stilleri */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+    padding-left: 40px;
+}
+
+.timeline-item.current .timeline-marker {
+    box-shadow: 0 0 0 6px rgba(220, 53, 69, 0.4);
+    animation: pulse-red 2s infinite;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -25px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    border: 2px solid white;
+    z-index: 1;
+}
+
+.timeline-content {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.timeline-item.current .timeline-content {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+@keyframes pulse-red {
+    0% { box-shadow: 0 0 0 6px rgba(220, 53, 69, 0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(220, 53, 69, 0.2); }
+    100% { box-shadow: 0 0 0 6px rgba(220, 53, 69, 0.4); }
+}
+
+.timeline-item:hover .timeline-content {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease;
+}
+
+/* Responsive Tasarım */
+@media (max-width: 768px) {
+    .season-icon-wrapper i {
+        font-size: 3rem !important;
+    }
+
+    .card-header h2 {
+        font-size: 1.5rem !important;
+    }
+
+    .card-header h3 {
+        font-size: 1.2rem !important;
+    }
+}
+</style>
+
+<script>
+function showDetails(donemAdi, aciklama, baslangic, bitis) {
+    document.getElementById('donemModalTitle').innerHTML = `<i class="fas fa-calendar-alt"></i> ${donemAdi} - Detay Bilgileri`;
+    document.getElementById('donemTarih').textContent = `${baslangic} - ${bitis}`;
+    document.getElementById('donemAciklama').textContent = aciklama;
+
+    // Önerileri oluştur
+    let oneriler = [];
+    if (aciklama.toLowerCase().includes('soğuk') || aciklama.toLowerCase().includes('don')) {
+        oneriler.push('❄️ Don koruması için örtü kullanın');
+        oneriler.push('🌡️ Sulama sıklığını azaltın');
+        oneriler.push('🪵 Fidanları rüzgardan koruyun');
+    }
+    if (aciklama.toLowerCase().includes('ısın') || aciklama.toLowerCase().includes('sıcak')) {
+        oneriler.push('🌞 Sulama sıklığını artırın');
+        oneriler.push('🌳 Gölgeleme sağlayın');
+        oneriler.push('💧 Toprak nemini kontrol edin');
+    }
+    if (aciklama.toLowerCase().includes('yağış')) {
+        oneriler.push('🌧️ Drenaj sistemini kontrol edin');
+        oneriler.push('🦠 Hastalık önleme yapın');
+    }
+
+    document.getElementById('donemOneliler').innerHTML = oneriler.map(oneri => `<div class="badge bg-light text-dark me-1 mb-1">${oneri}</div>`).join('');
+
+    // Uyarılar
+    let uyari = document.getElementById('donemUyari');
+    uyari.innerHTML = '';
+
+    if (aciklama.toLowerCase().includes('şiddetli') || aciklama.toLowerCase().includes('yüksek')) {
+        uyari.innerHTML += '<li>⚠️ Bu dönemde hava koşullarını yakından takip edin</li>';
+    }
+    if (aciklama.toLowerCase().includes('gün')) {
+        uyari.innerHTML += '<li>📅 Özel günlerde tarım faaliyetlerini planlayın</li>';
+    }
+    if (aciklama.toLowerCase().includes('dönem')) {
+        uyari.innerHTML += '<li>🌱 Dönemsel değişikliklere hazırlıklı olun</li>';
+    }
+
+    const modal = new bootstrap.Modal(document.getElementById('donemModal'));
+    modal.show();
+}
+
+// Sayfa yüklendiğinde aktif dönemi vurgula ve animasyonları başlat
+document.addEventListener('DOMContentLoaded', function() {
+    // Aktif dönem kartını vurgula (en üstteki büyük kart)
+    const aktifDonemKart = document.querySelector('.card.border-danger');
+    if (aktifDonemKart) {
+        // Kartı hafifçe titreterek vurgula
+        setTimeout(() => {
+            aktifDonemKart.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                aktifDonemKart.style.transform = 'scale(1)';
+            }, 300);
+        }, 500);
+
+        // Otomatik kaydırma (daha yumuşak)
+        setTimeout(() => {
+            aktifDonemKart.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+                inline: 'nearest'
+            });
+        }, 1000);
+    }
+
+    // Zaman çizelgesi için aktif dönemi vurgula
+    const aktifDonemTimeline = document.querySelector('.timeline-item.current');
+    if (aktifDonemTimeline) {
+        // Aktif dönem için sürekli nabız efekti
+        setInterval(() => {
+            const marker = aktifDonemTimeline.querySelector('.timeline-marker');
+            if (marker) {
+                marker.style.transform = marker.style.transform === 'scale(1.2)' ? 'scale(1)' : 'scale(1.2)';
+            }
+        }, 800);
+    }
+
+    // Sayfa başlığını animasyonlu yap
+    const pageTitle = document.querySelector('h1.h3');
+    if (pageTitle) {
+        pageTitle.style.opacity = '0';
+        pageTitle.style.transform = 'translateY(-20px)';
+        setTimeout(() => {
+            pageTitle.style.transition = 'all 0.6s ease';
+            pageTitle.style.opacity = '1';
+            pageTitle.style.transform = 'translateY(0)';
+        }, 200);
+    }
+
+    // İkon animasyonları
+    const icons = document.querySelectorAll('.season-icon-wrapper i');
+    icons.forEach((icon, index) => {
+        icon.style.opacity = '0';
+        icon.style.transform = 'scale(0.5)';
+        setTimeout(() => {
+            icon.style.transition = 'all 0.5s ease';
+            icon.style.opacity = '1';
+            icon.style.transform = 'scale(1)';
+        }, 300 + (index * 100));
+    });
+});
+</script>
+{% endblock %}

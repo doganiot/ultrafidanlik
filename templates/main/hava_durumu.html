@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Hava Durumu - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-cloud-sun"></i> Hava Durumu
+                    </h1>
+                    <p class="text-muted mb-0">Günlük hava durumu takibi ve tarımsal öneriler</p>
+                </div>
+                <button class="btn btn-success" onclick="havaDurumuGuncelle()">
+                    <i class="fas fa-sync-alt"></i> Güncelle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Güncel Hava Durumu -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-thermometer-half"></i> Güncel Hava Durumu
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="hava-durumu-loading" class="text-center py-4" style="display: none;">
+                        <div class="spinner mx-auto"></div>
+                        <p class="mt-2">Hava durumu güncelleniyor...</p>
+                    </div>
+
+                    <div id="hava-durumu-content">
+                        {% if hava_verileri %}
+                            {% for hava in hava_verileri %}
+                                {% if forloop.first %}
+                                <div class="row text-center">
+                                    <div class="col-md-3">
+                                        <div class="weather-icon mb-2">
+                                            <i class="fas fa-sun"></i>
+                                        </div>
+                                        <h4 class="mb-1">{{ hava.tarih|date:"l" }}</h4>
+                                        <p class="text-muted mb-0">{{ hava.tarih|date:"d F Y" }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h2 class="text-primary mb-1">
+                                            {{ hava.sicaklik_max }}°C
+                                        </h2>
+                                        <small class="text-muted">Max Sıcaklık</small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h2 class="text-info mb-1">
+                                            {{ hava.sicaklik_min }}°C
+                                        </h2>
+                                        <small class="text-muted">Min Sıcaklık</small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h2 class="text-success mb-1">
+                                            {{ hava.nem }}%
+                                        </h2>
+                                        <small class="text-muted">Nem</small>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>Hava Durumu: <span class="badge bg-primary">{{ hava.hava_durumu|title }}</span></h6>
+                                        <h6>Rüzgar Hızı: {{ hava.ruzgar_hizi }} km/s</h6>
+                                    </div>
+                                    <div class="col-md-6">
+                                        {% if hava.yagis_miktari %}
+                                        <h6>Yağış Miktarı: <span class="badge bg-info">{{ hava.yagis_miktari }} mm</span></h6>
+                                        {% endif %}
+                                        <small class="text-muted">
+                                            Son güncelleme: {{ hava.guncellenme_tarihi|date:"d.m.Y H:i" }}
+                                        </small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-cloud fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Hava durumu verisi bulunamadı</h5>
+                            <p class="text-muted">Güncelleme butonuna tıklayarak hava durumu verilerini çekebilirsiniz.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hava Durumu Geçmişi -->
+    {% if hava_verileri|length > 1 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history"></i> Son 7 Gün
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Hava</th>
+                                    <th>Max °C</th>
+                                    <th>Min °C</th>
+                                    <th>Nem %</th>
+                                    <th>Rüzgar</th>
+                                    <th>Yağış</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for hava in hava_verileri %}
+                                <tr>
+                                    <td>{{ hava.tarih|date:"d.m.Y" }}</td>
+                                    <td>{{ hava.hava_durumu|title }}</td>
+                                    <td>{{ hava.sicaklik_max }}°</td>
+                                    <td>{{ hava.sicaklik_min }}°</td>
+                                    <td>{{ hava.nem }}%</td>
+                                    <td>{{ hava.ruzgar_hizi }} km/s</td>
+                                    <td>
+                                        {% if hava.yagis_miktari %}
+                                            {{ hava.yagis_miktari }} mm
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tarımsal Öneriler -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-lightbulb"></i> Tarımsal Öneriler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if hava_verileri %}
+                        {% for hava in hava_verileri %}
+                            {% if forloop.first %}
+                                {% if hava.sicaklik_max > 35 %}
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>Yüksek Sıcaklık Uyarısı!</strong>
+                                    {{ hava.sicaklik_max }}°C sıcaklık fidanların susuz kalmasına neden olabilir.
+                                    Sulama sıklığını artırın.
+                                </div>
+                                {% elif hava.sicaklik_min < -5 %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-snowflake"></i>
+                                    <strong>Don Uyarısı!</strong>
+                                    {{ hava.sicaklik_min }}°C düşük sıcaklık fidanları etkileyebilir.
+                                    Önlem alın.
+                                </div>
+                                {% endif %}
+
+                                {% if hava.yagis_miktari and hava.yagis_miktari > 10 %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-cloud-rain"></i>
+                                    <strong>Yağış Bekleniyor!</strong>
+                                    {{ hava.yagis_miktari }} mm yağış bekleniyor.
+                                    Sulama programınızı gözden geçirin.
+                                </div>
+                                {% endif %}
+
+                                {% if hava.nem < 30 %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-tint"></i>
+                                    <strong>Düşük Nem!</strong>
+                                    {{ hava.nem }}% nem oranı fidanların kurumasına neden olabilir.
+                                </div>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Genel Öneriler -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-sun text-warning"></i> Güneşli Hava</h6>
+                            <ul class="small">
+                                <li>Sulama sıklığını artırın</li>
+                                <li>Gölgeleme önlemleri alın</li>
+                                <li>Çiğ sulama tercih edin</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-cloud-rain text-primary"></i> Yağmurlu Hava</h6>
+                            <ul class="small">
+                                <li>Sulama programını durdurun</li>
+                                <li>Toprak drenajını kontrol edin</li>
+                                <li>Hastalık önleme ilaçlaması yapın</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function havaDurumuGuncelle() {
+    const loadingDiv = document.getElementById('hava-durumu-loading');
+    const contentDiv = document.getElementById('hava-durumu-content');
+    const updateBtn = event.target.closest('button');
+
+    // Loading göster
+    loadingDiv.style.display = 'block';
+    contentDiv.style.opacity = '0.5';
+    updateBtn.disabled = true;
+    updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Güncelleniyor...';
+
+    // AJAX ile güncelleme
+    fetch('{% url "main:hava_durumu_guncelle" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Başarılı - sayfayı yenile
+            location.reload();
+        } else {
+            throw new Error(data.message || 'Güncelleme başarısız');
+        }
+    })
+    .catch(error => {
+        console.error('Hata:', error);
+        alert('Hava durumu güncellenirken hata oluştu: ' + error.message);
+
+        // Hata durumunda normal haline dön
+        loadingDiv.style.display = 'none';
+        contentDiv.style.opacity = '1';
+        updateBtn.disabled = false;
+        updateBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Güncelle';
+    });
+}
+
+// Otomatik güncelleme (her 30 dakikada bir)
+setInterval(() => {
+    if (document.hasFocus()) {
+        havaDurumuGuncelle();
+    }
+}, 30 * 60 * 1000);
+</script>
+{% endblock %}

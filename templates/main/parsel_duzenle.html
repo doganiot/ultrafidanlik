@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Parsel {{ parsel.parsel_no }} Düzenle - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-edit"></i> Parsel {{ parsel.parsel_no }} Düzenle
+                    </h1>
+                    <p class="text-muted mb-0">Parsel bilgilerini güncelleyin</p>
+                </div>
+                <a href="{% url 'main:parsel_detay' parsel.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Parsel Detayına Dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Düzenleme Formu -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-map-marked-alt"></i> Parsel Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <!-- Parsel Numarası (Readonly) -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-hashtag"></i> Parsel Numarası
+                                </label>
+                                <input type="text" class="form-control" value="{{ parsel.parsel_no }}" readonly>
+                            </div>
+
+                            <!-- Alan (Readonly) -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-ruler-combined"></i> Alan (m²)
+                                </label>
+                                <input type="number" class="form-control" value="{{ parsel.alan }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Durum -->
+                            <div class="col-md-6 mb-3">
+                                <label for="durum" class="form-label">
+                                    <i class="fas fa-info-circle"></i> Durum <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="durum" name="durum" required>
+                                    <option value="bos" {% if parsel.durum == 'bos' %}selected{% endif %}>Boş</option>
+                                    <option value="dolu" {% if parsel.durum == 'dolu' %}selected{% endif %}>Dolu</option>
+                                    <option value="hazirlaniyor" {% if parsel.durum == 'hazirlaniyor' %}selected{% endif %}>Hazırlanıyor</option>
+                                    <option value="bakim" {% if parsel.durum == 'bakim' %}selected{% endif %}>Bakım</option>
+                                </select>
+                            </div>
+
+                            <!-- Konum -->
+                            <div class="col-md-6 mb-3">
+                                <label for="konum" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i> Konum Açıklaması
+                                </label>
+                                <input type="text" class="form-control" id="konum" name="konum"
+                                       value="{{ parsel.konum }}" placeholder="Parselin konumunu belirtin">
+                            </div>
+                        </div>
+
+                        <!-- Notlar -->
+                        <div class="mb-3">
+                            <label for="notlar" class="form-label">
+                                <i class="fas fa-sticky-note"></i> Notlar
+                            </label>
+                            <textarea class="form-control" id="notlar" name="notlar" rows="4"
+                                      placeholder="Parsel hakkında ek bilgiler">{{ parsel.notlar }}</textarea>
+                        </div>
+
+                        <!-- Form Butonları -->
+                        <div class="row">
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'main:parsel_detay' parsel.id %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i> İptal
+                                    </a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save"></i> Değişiklikleri Kaydet
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bilgilendirme Kartı -->
+            <div class="card mt-4 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle"></i> Parsel Düzenleme İpuçları
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li><strong>Parsel Numarası ve Alan:</strong> Bu bilgiler değiştirilemez.</li>
+                        <li><strong>Durum:</strong> Parselin mevcut kullanım durumunu belirtin.</li>
+                        <li><strong>Konum:</strong> Parselin fidanlıktaki konumunu detaylı olarak belirtin.</li>
+                        <li><strong>Notlar:</strong> Parsel hakkında önemli bilgileri not alın.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form doğrulama
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+
+    form.addEventListener('submit', function(e) {
+        const durum = document.getElementById('durum').value;
+
+        if (!durum) {
+            e.preventDefault();
+            alert('Lütfen parsel durumunu seçin!');
+            return false;
+        }
+
+        // Loading göstergesi
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}

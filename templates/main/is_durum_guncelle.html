@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}İş Durumunu Güncelle - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-edit"></i> İş Durumunu Güncelle
+                    </h1>
+                    <p class="text-muted mb-0">{{ is_obj.baslik }}</p>
+                </div>
+                <a href="{% url 'main:is_listesi' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> İş Listesine Dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- İş Bilgileri -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> İş Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>İş Başlığı: <span class="badge bg-primary">{{ is_obj.baslik }}</span></h6>
+                            <h6>İşçi: {{ is_obj.isci.ad_soyad }}</h6>
+                            <h6>Mevcut Durum: <span class="badge bg-{{ is_obj.durum|yesno:'success,warning,secondary,danger' }}">{{ is_obj.get_durum_display }}</span></h6>
+                        </div>
+                        <div class="col-md-6">
+                            {% if is_obj.parsel %}
+                            <h6>Parsel: Parsel {{ is_obj.parsel.parsel_no }} ({{ is_obj.parsel.alan }}m²)</h6>
+                            {% endif %}
+                            <h6>Tahmini Süre: {{ is_obj.tahmini_sure }} dakika</h6>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6>Açıklama:</h6>
+                    <p class="text-muted">{{ is_obj.aciklama }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Durum Güncelleme Formu -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-sync-alt"></i> Durum Güncelle
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Yeni Durum -->
+                        <div class="mb-3">
+                            <label for="durum" class="form-label">
+                                <i class="fas fa-flag"></i> Yeni Durum <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="durum" name="durum" required>
+                                <option value="">Durum seçin...</option>
+                                {% if is_obj.durum == 'planlanmis' %}
+                                <option value="devam_ediyor">Devam Ediyor</option>
+                                <option value="iptal_edildi">İptal Edildi</option>
+                                {% elif is_obj.durum == 'devam_ediyor' %}
+                                <option value="tamamlandi">Tamamlandı</option>
+                                <option value="iptal_edildi">İptal Edildi</option>
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <!-- Form Butonları -->
+                        <div class="row">
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'main:is_listesi' %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i> İptal
+                                    </a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save"></i> Durumu Güncelle
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Durum Geçmişi -->
+            <div class="card mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-history"></i> İş Geçmişi
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Oluşturulma:</strong> {{ is_obj.olusturulma_tarihi|date:"d.m.Y H:i" }}</p>
+                            {% if is_obj.baslama_tarihi %}
+                            <p><strong>Başlama:</strong> {{ is_obj.baslama_tarihi|date:"d.m.Y H:i" }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Son Güncelleme:</strong> {{ is_obj.guncellenme_tarihi|date:"d.m.Y H:i" }}</p>
+                            {% if is_obj.bitis_tarihi %}
+                            <p><strong>Bitiş:</strong> {{ is_obj.bitis_tarihi|date:"d.m.Y H:i" }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if is_obj.baslama_tarihi and not is_obj.bitis_tarihi and is_obj.durum == 'devam_ediyor' %}
+                    <hr>
+                    <div class="alert alert-info">
+                        <i class="fas fa-clock"></i>
+                        <strong>İş Devam Ediyor:</strong> {{ is_obj.baslama_tarihi|timesince }} önce başladı.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form doğrulama
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const durumSelect = document.getElementById('durum');
+
+    // Durum değişikliğinde açıklama göster
+    durumSelect.addEventListener('change', function() {
+        const selectedValue = this.value;
+        let message = '';
+
+        switch(selectedValue) {
+            case 'devam_ediyor':
+                message = 'İş başlatılacak ve süre takibi başlayacak.';
+                break;
+            case 'tamamlandi':
+                message = 'İş tamamlandı olarak işaretlenecek.';
+                break;
+            case 'iptal_edildi':
+                message = 'İş iptal edildi olarak işaretlenecek.';
+                break;
+        }
+
+        // Mevcut uyarıyı kaldır
+        const existingAlert = document.querySelector('.status-alert');
+        if (existingAlert) {
+            existingAlert.remove();
+        }
+
+        // Yeni uyarı ekle
+        if (message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-info mt-3 status-alert';
+            alertDiv.innerHTML = '<i class="fas fa-info-circle"></i> ' + message;
+            form.insertBefore(alertDiv, form.querySelector('hr'));
+        }
+    });
+
+    // Form gönderimi öncesi kontrol
+    form.addEventListener('submit', function(e) {
+        const durum = durumSelect.value;
+
+        if (!durum) {
+            e.preventDefault();
+            alert('Lütfen yeni durumu seçin!');
+            return false;
+        }
+
+        // Onay iste
+        const confirmMessage = `İşi "${durumSelect.options[durumSelect.selectedIndex].text}" olarak güncellemek istediğinizden emin misiniz?`;
+        if (!confirm(confirmMessage)) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Loading göstergesi
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Güncelleniyor...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}

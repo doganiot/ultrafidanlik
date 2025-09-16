@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Yeni Stok Ekle - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-plus"></i> Yeni Stok Ekle
+                    </h1>
+                    <p class="text-muted mb-0">Parsel bazlı fidan stok kaydı</p>
+                </div>
+                <a href="{% url 'main:stok_listesi' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Stok Listesine Dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-seedling"></i> Stok Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <!-- Parsel Seçimi -->
+                            <div class="col-md-6 mb-3">
+                                <label for="parsel" class="form-label">
+                                    <i class="fas fa-map-marked-alt"></i> Parsel <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="parsel" name="parsel" required>
+                                    <option value="">Parsel seçin...</option>
+                                    {% for parsel in parseller %}
+                                    <option value="{{ parsel.id }}">
+                                        Parsel {{ parsel.parsel_no }} - {{ parsel.alan }}m² ({{ parsel.get_durum_display }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Fidan Türü Seçimi -->
+                            <div class="col-md-6 mb-3">
+                                <label for="fidan_turu" class="form-label">
+                                    <i class="fas fa-tree"></i> Fidan Türü <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="fidan_turu" name="fidan_turu" required>
+                                    <option value="">Fidan türü seçin...</option>
+                                    {% for fidan_turu in fidan_turleri %}
+                                    <option value="{{ fidan_turu.id }}">
+                                        {{ fidan_turu.isim }} ({{ fidan_turu.yas }}) - {{ fidan_turu.get_uretim_tipi_display }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Adet -->
+                            <div class="col-md-6 mb-3">
+                                <label for="adet" class="form-label">
+                                    <i class="fas fa-hashtag"></i> Adet <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" class="form-control" id="adet" name="adet"
+                                       min="1" max="1000000" required
+                                       placeholder="Fidan adedini girin">
+                            </div>
+
+                            <!-- Boy Aralığı -->
+                            <div class="col-md-6 mb-3">
+                                <label for="boy_aralik" class="form-label">
+                                    <i class="fas fa-ruler-vertical"></i> Boy Aralığı (cm)
+                                </label>
+                                <input type="text" class="form-control" id="boy_aralik" name="boy_aralik"
+                                       placeholder="Örnek: 11-20">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Hacim -->
+                            <div class="col-md-6 mb-3">
+                                <label for="hacim" class="form-label">
+                                    <i class="fas fa-box"></i> Hacim
+                                </label>
+                                <input type="text" class="form-control" id="hacim" name="hacim"
+                                       placeholder="Örnek: 11,1-22 LT">
+                            </div>
+
+                            <!-- Ekim Tarihi -->
+                            <div class="col-md-6 mb-3">
+                                <label for="ekim_tarihi" class="form-label">
+                                    <i class="fas fa-calendar-alt"></i> Ekim Tarihi
+                                </label>
+                                <input type="date" class="form-control" id="ekim_tarihi" name="ekim_tarihi"
+                                       title="Fidanların ekildiği tarihi seçin">
+                                <small class="form-text text-muted">
+                                    Fidanların toprağa ekildiği tarihi belirtin (opsiyonel).
+                                </small>
+                            </div>
+                        </div>
+
+                            <!-- Ek Bilgiler -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-info-circle"></i> Ek Bilgiler
+                                </label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="mevcut_stok">
+                                    <label class="form-check-label" for="mevcut_stok">
+                                        Mevcut stoğa ekle (varsa)
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    İşaretlenirse aynı parsel ve fidan türünde mevcut stok varsa üzerine eklenir.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Form Butonları -->
+                        <div class="row">
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'main:stok_listesi' %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i> İptal
+                                    </a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save"></i> Stok Kaydını Kaydet
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bilgilendirme Kartı -->
+            <div class="card mt-4 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle"></i> Stok Ekleme İpuçları
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li><strong>Zorunlu Alanlar:</strong> Parsel ve Fidan Türü seçimi zorunludur.</li>
+                        <li><strong>Adet:</strong> 1 ile 1.000.000 arasında bir değer girin.</li>
+                        <li><strong>Boy Aralığı:</strong> Fidanın boyunu cm cinsinden belirtin (örn: 11-20).</li>
+                        <li><strong>Hacim:</strong> Saksı/tüp hacmini belirtin (örn: 11,1-22 LT).</li>
+                        <li><strong>Mevcut Stoğa Ekle:</strong> Aynı parsel ve fidan türünde stok varsa üzerine ekler.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form doğrulama ve geliştirmeler
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const adetInput = document.getElementById('adet');
+
+    // Adet input kontrolü
+    adetInput.addEventListener('input', function() {
+        const value = parseInt(this.value);
+        if (value < 1) {
+            this.value = 1;
+        } else if (value > 1000000) {
+            this.value = 1000000;
+        }
+    });
+
+    // Form gönderimi öncesi kontrol
+    form.addEventListener('submit', function(e) {
+        const parsel = document.getElementById('parsel').value;
+        const fidanTuru = document.getElementById('fidan_turu').value;
+        const adet = adetInput.value;
+
+        if (!parsel || !fidanTuru || !adet) {
+            e.preventDefault();
+            alert('Lütfen zorunlu alanları doldurun!');
+            return false;
+        }
+
+        // Loading göstergesi
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+        submitBtn.disabled = true;
+
+        // 3 saniye sonra normal haline dön
+        setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }, 3000);
+    });
+
+    // Parsel değiştiğinde bilgi göster
+    document.getElementById('parsel').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.value) {
+            const parselBilgi = selectedOption.text;
+            console.log('Seçilen parsel:', parselBilgi);
+        }
+    });
+});
+</script>
+{% endblock %}

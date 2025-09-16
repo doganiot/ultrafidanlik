@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Parsel {{ parsel.parsel_no }} Detay - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-map-marked-alt"></i> Parsel {{ parsel.parsel_no }} Detay
+                    </h1>
+                    <p class="text-muted mb-0">{{ parsel.alan }}m² - {{ parsel.get_durum_display }}</p>
+                </div>
+                <div>
+                    <a href="{% url 'main:ana_sayfa' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Ana Sayfa
+                    </a>
+                    <a href="{% url 'main:parsel_duzenle' parsel.id %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Düzenle
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parsel Bilgileri -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Parsel Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Parsel Numarası: <span class="badge bg-primary">{{ parsel.parsel_no }}</span></h6>
+                            <h6>Alan: <span class="badge bg-info">{{ parsel.alan }} m²</span></h6>
+                            <h6>Durum: <span class="badge bg-{{ parsel.durum|yesno:'success,warning,secondary' }}">{{ parsel.get_durum_display }}</span></h6>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Konum: {{ parsel.konum|default:'-' }}</h6>
+                            <h6>Oluşturulma: {{ parsel.olusturulma_tarihi|date:"d.m.Y H:i" }}</h6>
+                        </div>
+                    </div>
+                    {% if parsel.notlar %}
+                    <hr>
+                    <h6>Notlar:</h6>
+                    <p class="text-muted">{{ parsel.notlar }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- İstatistikler -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-chart-bar"></i> İstatistikler
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="h3 mb-2 text-primary">{{ stoklar|length }}</div>
+                    <small class="text-muted">Fidan Türü</small>
+
+                    <div class="h3 mb-2 text-success">{{ toplam_fidan }}</div>
+                    <small class="text-muted">Toplam Fidan</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stok Listesi -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-seedling"></i> Parsel Stokları
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stoklar %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fidan Türü</th>
+                                    <th>Üretim Tipi</th>
+                                    <th>Yaş</th>
+                                    <th>Adet</th>
+                                    <th>Boy Aralığı</th>
+                                    <th>Hacim</th>
+                                    <th>Ekim Tarihi</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stok in stoklar %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stok.fidan_turu.isim }}</strong>
+                                        <br><small class="text-muted">{{ stok.fidan_turu.aciklama }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ stok.fidan_turu.get_uretim_tipi_display }}</span>
+                                    </td>
+                                    <td>{{ stok.fidan_turu.yas }}</td>
+                                    <td>
+                                        <span class="badge bg-success">{{ stok.adet }}</span>
+                                    </td>
+                                    <td>{{ stok.boy_aralik|default:'-' }}</td>
+                                    <td>{{ stok.hacim|default:'-' }}</td>
+                                    <td>
+                                        {% if stok.ekim_tarihi %}
+                                            {{ stok.ekim_tarihi|date:"d.m.Y" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'main:stok_duzenle' stok.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Düzenle
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Bu parselde henüz stok bulunmuyor</h5>
+                        <p class="text-muted">Parsel stoklarını eklemek için stok yönetim sayfasına gidin.</p>
+                        <a href="{% url 'main:stok_ekle' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Stok Ekle
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- İlgili İşler -->
+    {% if ilgili_isler %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-tasks"></i> Bu Parselle İlgili İşler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>İş Başlığı</th>
+                                    <th>İşçi</th>
+                                    <th>Durum</th>
+                                    <th>Başlama Tarihi</th>
+                                    <th>Bitiş Tarihi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for is_obj in ilgili_isler %}
+                                <tr>
+                                    <td>{{ is_obj.baslik }}</td>
+                                    <td>{{ is_obj.isci.ad_soyad }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ is_obj.durum|yesno:'success,warning,secondary' }}">
+                                            {{ is_obj.get_durum_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if is_obj.baslama_tarihi %}
+                                            {{ is_obj.baslama_tarihi|date:"d.m.Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if is_obj.bitis_tarihi %}
+                                            {{ is_obj.bitis_tarihi|date:"d.m.Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

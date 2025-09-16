@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ana Sayfa - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-tree"></i> Ultra Fidanlık Yönetim Sistemi
+                    </h1>
+                    <p class="text-muted mb-0">100 dönüm fidanlık alanında üretim takibi</p>
+                </div>
+                <div class="text-end">
+                    <div class="text-muted small">{{ "today"|date:"l, d F Y" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-map-marked-alt"></i> Toplam Parsel
+                            </h5>
+                            <h2 class="mb-0">{{ toplam_parsel }}</h2>
+                        </div>
+                        <i class="fas fa-map-marked-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-seedling"></i> Dolu Parsel
+                            </h5>
+                            <h2 class="mb-0">{{ dolu_parsel }}</h2>
+                        </div>
+                        <i class="fas fa-seedling fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-leaf"></i> Boş Parsel
+                            </h5>
+                            <h2 class="mb-0">{{ bos_parsel }}</h2>
+                        </div>
+                        <i class="fas fa-leaf fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-tree"></i> Toplam Fidan
+                            </h5>
+                            <h2 class="mb-0">{{ toplam_fidan }}</h2>
+                        </div>
+                        <i class="fas fa-tree fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div class="row">
+        <!-- Parsel Haritası -->
+        <div class="col-lg-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-map"></i> Parsel Haritası
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for parsel in parseller %}
+                        <div class="col-md-3 mb-3">
+                            <div class="card {% if parsel.durum == 'bos' %}border-warning{% elif parsel.durum == 'dolu' %}border-success{% else %}border-info{% endif %}">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Parsel {{ parsel.parsel_no }}</h5>
+                                    <p class="card-text">{{ parsel.alan }}m²</p>
+                                    <span class="badge {% if parsel.durum == 'bos' %}bg-warning{% elif parsel.durum == 'dolu' %}bg-success{% else %}bg-info{% endif %}">
+                                        {{ parsel.get_durum_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Panel -->
+        <div class="col-lg-4">
+            <!-- Günün Tarihi -->
+            <div class="card mb-4 border-warning shadow">
+                <div class="card-header bg-gradient-warning text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <i class="fas fa-calendar-day fa-2x"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold">📅 BUGÜN</h6>
+                            <small class="opacity-75">Güncel Tarih & Saat</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <h3 class="text-warning mb-1 fw-bold">
+                            {{ gun_adi }}
+                        </h3>
+                        <div class="row align-items-center mb-2">
+                            <div class="col-6">
+                                <h1 class="text-primary mb-0 fw-bold display-4">
+                                    {{ gun }}
+                                </h1>
+                                <small class="text-muted">GÜN</small>
+                            </div>
+                            <div class="col-6">
+                                <h4 class="text-success mb-0 fw-bold">
+                                    {{ ay_adi }}
+                                </h4>
+                                <small class="text-muted">AY</small>
+                            </div>
+                        </div>
+                        <h5 class="text-info mb-0">
+                            {{ yil }}
+                        </h5>
+                        <small class="text-muted">YIL</small>
+                    </div>
+
+                    <div class="border-top pt-3">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="h6 mb-1 text-muted">Saat</div>
+                                <div class="h5 mb-0 text-primary" id="current-time">
+                                    {{ saat }}
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h6 mb-1 text-muted">Mevsim</div>
+                                <div class="h5 mb-0 text-success">
+                                    <i class="{{ mevsim_icon }}"></i> {{ mevsim }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Basit Navigasyon -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-navicon"></i> Hızlı Erişim
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'main:uretim' %}" class="btn btn-outline-success">
+                            <i class="fas fa-seedling"></i> Üretim
+                        </a>
+                        <a href="{% url 'main:stok_listesi' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-boxes"></i> Stok Takibi
+                        </a>
+                        <a href="{% url 'main:isci_listesi' %}" class="btn btn-outline-info">
+                            <i class="fas fa-users"></i> İşçi Yönetimi
+                        </a>
+                        <a href="{% url 'main:is_yonetimi' %}" class="btn btn-outline-danger">
+                            <i class="fas fa-cogs"></i> İş Yönetimi
+                        </a>
+                        <a href="{% url 'main:hava_durumu' %}" class="btn btn-outline-info">
+                            <i class="fas fa-cloud-sun"></i> Hava Durumu
+                        </a>
+                        <a href="{% url 'main:takvim' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-calendar-alt"></i> Kocakarı Takvimi
+                        </a>
+                        <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary" target="_blank">
+                            <i class="fas fa-cog"></i> Yönetim Paneli
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Haftalık Hava Durumu -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-cloud-sun"></i> 7 Günlük Hava Durumu
+                    </h6>
+                </div>
+                <div class="card-body p-2">
+                    <div class="row g-1">
+                        {% for hava in haftalik_hava_durumu %}
+                        <div class="col-12 mb-2">
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded {% if forloop.first %}bg-primary bg-opacity-10 border border-primary{% else %}bg-light{% endif %}">
+                                <!-- Tarih -->
+                                <div class="flex-shrink-0 me-2 text-center" style="width: 60px;">
+                                    <div class="fw-bold text-primary small">
+                                        {% if forloop.first %}
+                                            BUGÜN
+                                        {% elif forloop.counter == 2 %}
+                                            YARIN
+                                        {% else %}
+                                            {{ hava.tarih|date:"d/m" }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-muted">
+                                        {{ hava.tarih|date:"D" }}
+                                    </div>
+                                </div>
+
+                                <!-- Hava Durumu İkonu ve Açıklama -->
+                                <div class="flex-grow-1 text-center">
+                                    <div class="mb-1">
+                                        {% if hava.hava_durumu %}
+                                            {% if "clear" in hava.hava_durumu|lower or "sunny" in hava.hava_durumu|lower %}
+                                                <i class="fas fa-sun fa-lg text-warning"></i>
+                                            {% elif "cloud" in hava.hava_durumu|lower %}
+                                                <i class="fas fa-cloud fa-lg text-secondary"></i>
+                                            {% elif "rain" in hava.hava_durumu|lower %}
+                                                <i class="fas fa-cloud-rain fa-lg text-primary"></i>
+                                            {% elif "snow" in hava.hava_durumu|lower %}
+                                                <i class="fas fa-snowflake fa-lg text-info"></i>
+                                            {% elif "thunder" in hava.hava_durumu|lower %}
+                                                <i class="fas fa-bolt fa-lg text-warning"></i>
+                                            {% else %}
+                                                <i class="fas fa-cloud-sun fa-lg text-secondary"></i>
+                                            {% endif %}
+                                        {% else %}
+                                            <i class="fas fa-question-circle fa-lg text-muted"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-muted">
+                                        {{ hava.hava_durumu|default:"Veri yok"|title }}
+                                    </div>
+                                </div>
+
+                                <!-- Sıcaklık -->
+                                <div class="flex-shrink-0 text-end" style="width: 70px;">
+                                    {% if hava.sicaklik_max and hava.sicaklik_min %}
+                                        <div class="fw-bold text-danger">
+                                            {{ hava.sicaklik_max }}°
+                                        </div>
+                                        <div class="small text-muted">
+                                            {{ hava.sicaklik_min }}°
+                                        </div>
+                                    {% else %}
+                                        <div class="small text-muted">
+                                            ---
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Nem ve Rüzgar (sadece bugün için) -->
+                                {% if forloop.first %}
+                                <div class="flex-shrink-0 ms-2 text-end" style="width: 60px;">
+                                    {% if hava.nem %}
+                                        <div class="small">
+                                            <i class="fas fa-tint text-primary"></i> {{ hava.nem }}%
+                                        </div>
+                                    {% endif %}
+                                    {% if hava.ruzgar_hizi %}
+                                        <div class="small">
+                                            <i class="fas fa-wind text-success"></i> {{ hava.ruzgar_hizi }}km/s
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Hava durumu güncelleme butonu ve durum göstergesi -->
+                    <div class="text-center mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i>
+                                Son güncelleme: <span id="last-update">{% now "H:i" %}</span>
+                            </small>
+                            <small class="text-success fw-bold">
+                                <i class="fas fa-map-marker-alt"></i> Trabzon, Hıdırnebi Yaylası
+                            </small>
+                        </div>
+
+
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'main:hava_durumu_guncelle' %}"
+                               class="btn btn-sm btn-outline-primary"
+                               id="update-weather-btn">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                <span id="update-text">Güncelle</span>
+                            </a>
+                            <a href="{% url 'main:hava_durumu' %}"
+                               class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-chart-line"></i> Detay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sistem Bilgisi -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Sistem Bilgisi
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Toplam Parsel:</strong> {{ toplam_parsel }}</p>
+                    <p class="mb-1"><strong>Dolu Parsel:</strong> {{ dolu_parsel }}</p>
+                    <p class="mb-1"><strong>Toplam Fidan:</strong> {{ toplam_fidan }}</p>
+                    <hr>
+                    <p class="mb-0 small text-muted">
+                        Ultra Fidanlık Yönetim Sistemi<br>
+                        100 dönüm fidanlık alanında<br>
+                        üretim ve stok takibi
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
+}
+
+#current-time {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+}
+</style>
+
+<script>
+// Gerçek zamanlı saat güncelleme
+function updateTime() {
+    const now = new Date();
+    const timeString = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    document.getElementById('current-time').textContent = timeString;
+}
+
+// Hava durumu güncelleme fonksiyonu
+function updateWeatherData() {
+    const btn = document.getElementById('update-weather-btn');
+    const updateText = document.getElementById('update-text');
+    const lastUpdate = document.getElementById('last-update');
+
+    // Butonu yükleme durumuna getir
+    btn.classList.add('disabled');
+    btn.style.pointerEvents = 'none';
+    updateText.textContent = 'Güncelleniyor...';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i><span id="update-text">Güncelleniyor...</span>';
+
+    // Hava durumu güncelleme API çağrısı
+    fetch('{% url "main:hava_durumu_guncelle" %}', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+    })
+    .then(response => {
+        if (response.redirected) {
+            // Başarılı güncelleme sonrası sayfayı yenile
+            window.location.reload();
+        } else {
+            throw new Error('Güncelleme başarısız');
+        }
+    })
+    .catch(error => {
+        console.error('Hava durumu güncelleme hatası:', error);
+
+        // Hata durumunda butonu geri getir
+        btn.classList.remove('disabled');
+        btn.style.pointerEvents = 'auto';
+        updateText.textContent = 'Hata - Tekrar Dene';
+        btn.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i><span id="update-text">Hata - Tekrar Dene</span>';
+
+        // 3 saniye sonra normal duruma dön
+        setTimeout(() => {
+            updateText.textContent = 'Güncelle';
+            btn.innerHTML = '<i class="fas fa-sync-alt me-1"></i><span id="update-text">Güncelle</span>';
+        }, 3000);
+    });
+}
+
+// Otomatik hava durumu güncelleme (her 30 dakikada bir)
+function autoUpdateWeather() {
+    setInterval(() => {
+        // Sadece sayfa görünür durumdaysa güncelle
+        if (!document.hidden) {
+            updateWeatherData();
+        }
+    }, 30 * 60 * 1000); // 30 dakika
+}
+
+// Sayfa yüklendiğinde saat güncellemesini başlat
+document.addEventListener('DOMContentLoaded', function() {
+    updateTime(); // İlk güncelleme
+    setInterval(updateTime, 1000); // Her saniye güncelle
+
+    // Hava durumu güncelleme butonuna tıklama olayı
+    const updateBtn = document.getElementById('update-weather-btn');
+    if (updateBtn) {
+        updateBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            updateWeatherData();
+        });
+    }
+
+    // Otomatik güncelleme başlat
+    autoUpdateWeather();
+
+    // Sayfa görünürlüğü değiştiğinde saat güncelle
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) {
+            updateTime();
+        }
+    });
+});
+</script>
+{% endblock %}

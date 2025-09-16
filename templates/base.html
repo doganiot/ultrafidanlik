@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Ultra Fidanlık Yönetim Sistemi{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Özel CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Geçici inline CSS - arka plan testi -->
+    <style>
+    body {
+        background: linear-gradient(rgba(244, 248, 244, 0.9), rgba(244, 248, 244, 0.9)),
+                    url('/static/image/ongor.jpg') no-repeat center center fixed !important;
+        background-size: cover !important;
+    }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'main:ana_sayfa' %}">
+                <i class="fas fa-tree"></i> Ultra Fidanlık
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:ana_sayfa' %}">
+                            <i class="fas fa-home"></i> Ana Sayfa
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-seedling"></i> Parseller
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'main:uretim' %}">Üretim</a></li>
+                            <li><a class="dropdown-item" href="{% url 'main:ana_sayfa' %}#parseller">Parsel Haritası</a></li>
+                            <li><a class="dropdown-item" href="{% url 'main:stok_listesi' %}">Stok Takibi</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-users"></i> İşçiler
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'main:isci_listesi' %}">İşçi Listesi</a></li>
+                            <li><a class="dropdown-item" href="{% url 'main:is_listesi' %}">İş Takibi</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:is_yonetimi' %}">
+                            <i class="fas fa-cogs"></i> İş Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:hava_durumu' %}">
+                            <i class="fas fa-cloud-sun"></i> Hava Durumu
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:takvim' %}">
+                            <i class="fas fa-calendar-alt"></i> Kocakarı Takvimi
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin:index' %}" target="_blank">
+                            <i class="fas fa-cog"></i> Yönetim
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Ana İçerik -->
+    <main class="flex-shrink-0">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Ultra Fidanlık</h5>
+                    <p>100 dönüm fidanlık alanında üretim ve yönetim sistemi</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p>&copy; 2025 Ultra Fidanlık Yönetim Sistemi</p>
+                    <p><small>Gelişmiş tarım teknolojileri ile fidan yetiştiriciliği</small></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Özel JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+    <!-- Mesajlar için script -->
+    {% if messages %}
+    <script>
+        {% for message in messages %}
+            {% if message.tags == 'error' %}
+                alert('Hata: {{ message }}');
+            {% elif message.tags == 'success' %}
+                alert('Başarılı: {{ message }}');
+            {% else %}
+                alert('{{ message }}');
+            {% endif %}
+        {% endfor %}
+    </script>
+    {% endif %}
+</body>
+</html>

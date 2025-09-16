@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Üretim - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-seedling"></i> Üretim Takibi
+                    </h1>
+                    <p class="text-muted mb-0">Parseller ve üzerinde bulunan fidanlar</p>
+                </div>
+                <div>
+                    <a href="{% url 'main:ana_sayfa' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Ana Sayfa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Genel İstatistikler -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-map-marked-alt"></i> Toplam Parsel
+                            </h5>
+                            <h2 class="mb-0">{{ toplam_parsel }}</h2>
+                        </div>
+                        <i class="fas fa-map-marked-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-leaf"></i> Dolu Parsel
+                            </h5>
+                            <h2 class="mb-0">{{ toplam_dolu_parsel }}</h2>
+                        </div>
+                        <i class="fas fa-leaf fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-seedling"></i> Boş Parsel
+                            </h5>
+                            <h2 class="mb-0">{{ toplam_parsel|add:toplam_dolu_parsel|add:-2 }}</h2>
+                        </div>
+                        <i class="fas fa-seedling fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">
+                                <i class="fas fa-tree"></i> Toplam Fidan
+                            </h5>
+                            <h2 class="mb-0">{{ genel_toplam_fidan|floatformat:0 }}</h2>
+                        </div>
+                        <i class="fas fa-tree fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parseller Grid -->
+    <div class="row">
+        {% for parsel_bilgi in parsel_bilgileri %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card h-100 {% if parsel_bilgi.toplam_fidan > 0 %}border-success{% else %}border-secondary{% endif %} cursor-pointer"
+                 onclick="parselDetayGoster({{ parsel_bilgi.parsel.id }})"
+                 style="cursor: pointer; transition: transform 0.2s;">
+                <div class="card-header {% if parsel_bilgi.toplam_fidan > 0 %}bg-success text-white{% else %}bg-light{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-map-marked-alt"></i> Parsel {{ parsel_bilgi.parsel.parsel_no }}
+                        </h6>
+                        <span class="badge {% if parsel_bilgi.toplam_fidan > 0 %}bg-light text-success{% else %}bg-secondary{% endif %}">
+                            {{ parsel_bilgi.parsel.get_durum_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="mb-2">
+                                <i class="fas fa-expand-arrows-alt fa-2x text-muted"></i>
+                            </div>
+                            <h4 class="mb-0">{{ parsel_bilgi.parsel.alan|floatformat:0 }}</h4>
+                            <small class="text-muted">m²</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-2">
+                                <i class="fas fa-seedling fa-2x {% if parsel_bilgi.toplam_fidan > 0 %}text-success{% else %}text-muted{% endif %}"></i>
+                            </div>
+                            <h4 class="mb-0 {% if parsel_bilgi.toplam_fidan > 0 %}text-success{% else %}text-muted{% endif %}">
+                                {{ parsel_bilgi.toplam_fidan }}
+                            </h4>
+                            <small class="{% if parsel_bilgi.toplam_fidan > 0 %}text-success{% else %}text-muted{% endif %}">
+                                {{ parsel_bilgi.stok_sayisi }} tür
+                            </small>
+                        </div>
+                    </div>
+
+                    {% if parsel_bilgi.toplam_fidan > 0 %}
+                    <hr class="my-3">
+                    <div class="small">
+                        <strong>Fidan Türleri:</strong>
+                        {% for stok in parsel_bilgi.stoklar %}
+                        {% if forloop.counter <= 3 %}
+                        <div class="d-flex justify-content-between">
+                            <span>{{ stok.fidan_turu.isim }}</span>
+                            <span class="badge bg-success">{{ stok.adet }}</span>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                        {% if parsel_bilgi.stok_sayisi > 3 %}
+                        <div class="text-muted">+{{ parsel_bilgi.stok_sayisi|add:-3 }} daha...</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer text-center bg-light">
+                    <small class="text-muted">Detayları görmek için tıklayın</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Parsel Detay Modal -->
+<div class="modal fade" id="parselDetayModal" tabindex="-1" aria-labelledby="parselDetayModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="parselDetayModalLabel">
+                    <i class="fas fa-map-marked-alt"></i> Parsel Detayları
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="parselDetayContent">
+                <!-- AJAX ile yüklenecek -->
+                <div class="text-center">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="mt-2">Parsel bilgileri yükleniyor...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                <a href="#" id="parselDetayLink" class="btn btn-primary">
+                    <i class="fas fa-external-link-alt"></i> Detay Sayfası
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Parsel detay modalını göster
+function parselDetayGoster(parselId) {
+    // Modal'ı göster
+    const modal = new bootstrap.Modal(document.getElementById('parselDetayModal'));
+    modal.show();
+
+    // Detay linkini güncelle
+    document.getElementById('parselDetayLink').href = `/parsel/${parselId}/`;
+
+    // AJAX ile parsel detaylarını yükle
+    fetch(`/parsel/${parselId}/`)
+        .then(response => response.text())
+        .then(html => {
+            // HTML'den sadece içerik kısmını çıkar
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            // Parsel bilgilerini ve stokları çıkar
+            const parselBilgileri = doc.querySelector('.card-body');
+            const stokTablosu = doc.querySelector('.table-responsive');
+
+            let modalContent = '';
+
+            if (parselBilgileri) {
+                // Parsel temel bilgileri
+                const parselNo = doc.querySelector('.badge.bg-primary');
+                const parselAlan = doc.querySelector('.badge.bg-info');
+                const parselDurum = doc.querySelector('.badge.bg-success, .badge.bg-warning, .badge.bg-secondary');
+
+                modalContent += `
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            <h4>Parsel ${parselNo ? parselNo.textContent : ''}</h4>
+                            <p class="text-muted">${parselAlan ? parselAlan.textContent : ''}</p>
+                            <span class="badge ${parselDurum ? parselDurum.className : 'bg-secondary'}">${parselDurum ? parselDurum.textContent : 'Bilinmiyor'}</span>
+                        </div>
+                        <div class="col-md-8">
+                            <h5>Fidan Stokları</h5>
+                `;
+            }
+
+            if (stokTablosu) {
+                modalContent += stokTablosu.innerHTML;
+            } else {
+                modalContent += '<p class="text-muted">Bu parselde henüz fidan bulunmuyor.</p>';
+            }
+
+            if (parselBilgileri) {
+                modalContent += '</div></div>';
+            }
+
+            document.getElementById('parselDetayContent').innerHTML = modalContent;
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            document.getElementById('parselDetayContent').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> Parsel bilgileri yüklenirken hata oluştu.
+                </div>
+            `;
+        });
+}
+
+// Kart hover efektleri
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card[cursor-pointer]');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '';
+        });
+    });
+});
+</script>
+
+<style>
+.cursor-pointer:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+    transition: all 0.2s ease;
+}
+</style>
+
+{% endblock %}

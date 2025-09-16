@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Stok Takibi - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-seedling"></i> Stok Takibi
+                    </h1>
+                    <p class="text-muted mb-0">Parsel bazlı fidan stok durumları</p>
+                </div>
+                <a href="{% url 'main:stok_ekle' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Yeni Stok Ekle
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtreler -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="fidan-turu-filter" class="form-label">Fidan Türü</label>
+                            <select class="form-select" id="fidan-turu-filter" name="fidan_turu">
+                                <option value="">Tümü</option>
+                                {% for fidan_turu in fidan_turleri %}
+                                <option value="{{ fidan_turu.id }}" {% if secili_fidan_turu == fidan_turu.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ fidan_turu.isim }} ({{ fidan_turu.yas }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-filter"></i> Filtrele
+                                </button>
+                                <a href="{% url 'main:stok_listesi' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times"></i> Temizle
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stok Tablosu -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-table"></i> Stok Listesi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stoklar %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Parsel</th>
+                                    <th>Fidan Türü</th>
+                                    <th>Üretim Tipi</th>
+                                    <th>Yaş</th>
+                                    <th>Adet</th>
+                                    <th>Boy Aralığı</th>
+                                    <th>Hacim</th>
+                                    <th>Ekim Tarihi</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stok in stoklar %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'main:parsel_detay' stok.parsel.id %}" class="text-decoration-none">
+                                            Parsel {{ stok.parsel.parsel_no }}
+                                        </a>
+                                        <br>
+                                        <small class="text-muted">{{ stok.parsel.alan }}m²</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ stok.fidan_turu.isim }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ stok.fidan_turu.get_uretim_tipi_display }}</span>
+                                    </td>
+                                    <td>{{ stok.fidan_turu.yas }}</td>
+                                    <td>
+                                        <span class="badge bg-success">{{ stok.adet }}</span>
+                                    </td>
+                                    <td>{{ stok.boy_aralik|default:'-' }}</td>
+                                    <td>{{ stok.hacim|default:'-' }}</td>
+                                    <td>
+                                        {% if stok.ekim_tarihi %}
+                                            {{ stok.ekim_tarihi|date:"d.m.Y" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'main:stok_duzenle' stok.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="stokSil({{ stok.id }})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Toplam Özet -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-chart-bar"></i> Özet
+                                    </h6>
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-success">{{ stoklar|length }}</div>
+                                            <small class="text-muted">Toplam Stok Çeşidi</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-primary">
+                                                {% widthratio stoklar|length stoklar|length 1 %} parsele
+                                            </div>
+                                            <small class="text-muted">Aktif Parsel</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-warning">
+                                                {% for stok in stoklar %}
+                                                    {% if forloop.first %}{{ stok.fidan_turu|length }}{% endif %}
+                                                {% empty %}0{% endfor %}
+                                            </div>
+                                            <small class="text-muted">Fidan Türü</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="h4 mb-1 text-info">
+                                                {% for stok in stoklar %}
+                                                    {% if forloop.last %}{{ stok.adet|add:"0" }}{% endif %}
+                                                {% empty %}0{% endfor %}
+                                            </div>
+                                            <small class="text-muted">Son Stok</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Stok kaydı bulunamadı</h5>
+                        <p class="text-muted">Henüz hiç stok eklenmemiş veya filtrelemeye uygun kayıt yok.</p>
+                        <a href="{% url 'main:stok_ekle' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> İlk Stok Kaydını Ekle
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Silme Onayı Modal -->
+<div class="modal fade" id="silModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Stok Kaydını Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu stok kaydını silmek istediğinizden emin misiniz?</p>
+                <p class="text-muted small">Bu işlem geri alınamaz.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" id="silBtn">Sil</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let silinecekStokId = null;
+
+function stokSil(stokId) {
+    silinecekStokId = stokId;
+    const silModal = new bootstrap.Modal(document.getElementById('silModal'));
+    silModal.show();
+}
+
+document.getElementById('silBtn').addEventListener('click', function() {
+    if (silinecekStokId) {
+        // AJAX ile silme işlemi
+        fetch(`/stok/${silinecekStokId}/sil/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Silme işlemi başarısız: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            alert('Bir hata oluştu.');
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,162 @@
+ULTRA FİDALIK WEB UYGULAMASI.
+
+Bu bir tarım uygulaması olacak. Ben bu sayede fidanlığımdaki tüm mevcut durumu ve yapıyı tek bir ekrandan takip edebileceğim.
+
+Amacımız: Fidanlıkta üretimi yaptığımız türlerin anlık stoklarını görmek,hangi parselde hangi türlerin olduğunu görmek,dolu ve boş parselleri görmek.Veri toplamak
+
+Hedefimiz:Fidan verimini artırak,Fidanfert kaltesini yükseltmek,doğru tarım uygulamarını uygulamak, su verimliğini artırmak,Toplanan verilerele yeni modeller oluşturmak.
+
+Teknolji: Django kullan.
+Tasarım:Forntend tarafı renkleri:yeşil,açık turuncu ve ağılıklı olsun. Parseller ana ekranda boyutlarına göre ayarlansın ve parseller tıklanabilir özellikte olsun bilgilendirme üzerinde yazılsın.
+
+
+100 dönüm üzerine kurulmuş bir fidanlık
+
+Fidanlıkta yaklaşık %80 üretim tohumdan çıplak kök fidan üretimi gerçekleşmekte.
+
+geri kalan üretim tüplü ve saksılı fidanlardan oluşmakta.
+
+Repikaj alanıda mevcut
+
+Tohumdan üretimi yapılan türler:Kayın,Kestane,Ihlamur,Ceviz,Fındık.
+
+Saksı Türleri:Ligara,Orman Gülü pembe ve sarı
+
+Repikajda:Göknar,Doğal mavi ladin,Aşılı mavi ladin,Atlas Sediri var.
+
+Fidanlık pareller bölünmüş 14 ad. parsel bulunmakta.
+
+Çıplak kölü fidanlar 2 yaşına(2+0) gelince satılır.
+
+1.Parsel	:4700 m2 Boş Kayın ve Ceviz Ekilecek 2025 yılı.
+2.Parsel 	:3000 m2 Boş Fındık Ekilecek. 2025 yılı.
+3.Parsel	:4200 m2 2+0 Kestane var,Boş yerine kestane ekilecek.
+4.parsel	:2300 m2 Boş.
+5.Parsel	:2400 m2 Rapikaj mavi ladin ve dou ladini var.
+6.Parsel	:2400 m2 Fındık 1+0 var. Kestane 1+0 var.
+7.parsel	:2400 m2 Kayın 2+0 var.
+8.parsel	:4400 m2 2+0 kayın var. Yarısı yeni ekim ıhlamur var.
+9.parsel	:5000 m2 Ligara,Orman Gülü pembe ve sarı saksı alanı.
+10.parsel	:1200 m2 Saksı alanı ve reyon.
+11.parsel	:4800 m2 1+0 kayın ve yeni ekim ıhlamur.
+12.parsel	:3500 m2 2+0 ıhlamur var.
+13.Parsel	:6000 m2 repikaj Göknar Üstyaş sepette.
+14.Parsel	:6200 m2 Doğal mavi ladin,Aşılı mavi ladin,Atlas Sediri var.
+
+Sulama sistemi döner fıskiyelerle yaplıyor.
+
+Gübreleme:Çiçeklenme Dönemi Gübrelemesi: Çiçeklenme dönemi, fidanların fosfor ve potasyum ihtiyacının arttığı bir dönemdir. Fosfor, kök gelişimini ve çiçeklenmeyi teşvik ederken, potasyum meyve kalitesini artırır ve bitkilerin hastalıklara karşı direncini güçlendirir. Bu dönemde, fosfor ve potasyum açısından zengin gübreler kullanmak önemlidir. Süperfosfat ve potasyum sülfat, bu dönemde tercih edilebilir.
+
+Fosfor, kök gelişimini ve çiçeklenmeyi teşvik ederken
+potasyum meyve kalitesini artırır ve bitkilerin hastalıklara karşı direncini güçlendirir. 
+Azot, fosfor ve potasyumun
+25	5	10  Kayın
+
+fındık için: Potasyum Nitrat
+
+İş Gücü:
+19 işçi hafta içi 08:00-17:00 arası çalışır.
+
+Makine gücü:
+Lastikli kepçe, 5,5 tonluk paletli ekskavatör, 80 lik 2 taraktör, 1 ad. çift kabin pikap,1 Ad.Tarktör kepçe, 1.Ad 2 Tonluk römörk, 1 Ad.5 tonluk römörk, 4x2 ATV
+1 Ad.Rotavatör,1 Ad.Pulluk, 1Ad.Dip kaıyıcı, 1 Ad.Yastık yapma makinesi,1 Ad.Kök kesim aparatı
+2 Ad.Motorlu tırpan, 1 Ad. hava ile ilaç yapma makinesi,1 Ad. Motorlu testere,
+1 Ad.Toprak eleme makinesi
+
+
+Fidanlık yüksekten çekilmiş fotoğraf.
+Bu fotoğrafa göre parsellerin yerlerini konumlandır.
+Parsel üzerinde bulunan türlerin bilgilerini yaz.
+Parseller dinamik olsun; istenildiğinde parsel üzerine tıklandığında tür değişikliği yapısın, Fidan gönderilmesi yada satılması halinde adet düşürülsün.
+
+
+Günlük hava durumu gösterilsin.
+
+İçiler günlük takip edilsin ve her işçiye buradan iş verilsin verilen işin süreside belirtilsin süre bitince sistem uyarı gelsin.
+Biten işler bitti olarak işaretlensin.
+
+İşçiler:
+1	Fahrettin BALCI ,Atölye ahşap usta,Sulama sorumlu
+2	Kamal GEDİKLİ,Kalıp, İnşaat ustası
+3	Esengül BALCI,Beden İşçisi
+4	Ayşe BALCI,Beden İşçisi
+5	Fatmagül BALCI,Beden İşçisi
+6	Sevcan UZUN,Beden İşçisi
+7	Hacıkız BALCI,Beden İşçisi
+8	Hanife AKÇAY,Beden İşçisi
+9	Ayşe AKÇAY,Beden İşçisi
+10	Elvan AKDEMİR, Yemekhane sorumlusu
+11	Aygül GEDİKLİ,Beden İşçisi
+12	Mustafa BALCI,,Beden İşçisi
+13	Yusuf AKDEMİR, Motorlu testere,Saha düzen İşçisi
+14	Serkan BALCI,Motorlu Tırpan,İlaçlama,Saha temizlik
+15	Nuri BALCI,Motorlu Tırpan,İlaçlama,Saha temizlik
+16	Mustafa SARI, Makine Operatörü.
+17	Ünal YAĞÇI, , Makine Operatörü.
+18	Baran KELEŞOĞLU,Beden İşçisi
+19	Caner ,Beden İşçisi
+
+
+Sıra	Cinsi	Yaş	Durumu		Adet	Boy	Hacim	parsel
+1	Kayın	1+0	Çıplak Kök	420.000	11-20		11,00
+2	Kayın	2+0	Çıplak Kök	550.000	31-40		8,7,3
+3	Ihlamur	1+0	Çıplak Kök	5.000	0-10		12
+4	ıhlamur	2+0	Çıplak Kök	3.000	11-20		11
+5	Ceviz	2+0	Çıplak Kök	13.000	31-40		2
+6	Kestane	1+0	Çıplak Kök	4.000	11-20		6
+7	Fındık	1+0	Çıplak Kök	18.000	0-10		2
+8	Fındık	2+0	Çıplak Kök	6.000	21-30		2
+
+Sıra	Cinsi		Yaş		Durumu		Adet	Boy	Hacim		parsel				
+9	Ligarba		Üst yaş		saksı		8.200	21-30	11,1-22 LT	9
+10	Orman Gülü 	Üst yaş		saksı		10.100	21-30	11,1-22 LT	9
+							
+11	Mavi Ladin 	1+3		Repikaj		430	21-30	Sepet 22,1<	14
+12	Sedir		1+3		Repikaj		440	21-30	Sepet 22,1<	14
+13	Göknar		Üst yaş		Repikaj		1.050		Sepet 22,1<	13
+							
+14	Karayemiş	1+1		Tüplu		650	0-10	1,4 - 4 LT	10
+15	Ihlamur		1+1		Tüplu		900	11-20	1,4 - 4 LT	10
+16	Kestane		1+1		Tüplü		300	21-30	1,4 - 4 LT	10
+
+
+KOÇAKARI TAKVİMİ: Bu takvime göre yıllık planlama yap.
+Zemheri
+Çok şiddetli soğukların yaşandığı dönem olarak tanımlanmıştır. Diğer takvimler ile Uzunköprü halk takvimi arasında önemli bir fark yoktur. Genel hatları ile aralık sonu ile ocak ayının tamamını kapsamaktadır. Halk takviminde tanımlanan zemheri dönemi ve özellikleri ile günlük sıcaklık verilerinin analiz sonuçları arasında belirgin bir paralellik dikkat çekmektedir.
+
+Bocuk
+Diğer takvimlerde belirlenmeyen “Bocuk”, halk tarafından şiddetli soğukların yaşandığı gün olarak tanımlanmaktadır. 8 Ocak tarihi Bocuk günü olarak tanımlanmıştır. Soğuk günü ifade eden Bocuk günü, zemheri dönemi içinde yeralmaktadır. Soğuk dönem içinde böyle bir günün belirlenme ihtiyacının hissedilmesi en soğuk gün olması beklentisini getirmektedir. Bununla birlikte günlük ortalama ve yüksek sıcaklıklar ortalamalarında en düşük değerler 22 Ocak, günlük düşük sıcaklık ortalamalarında ise 23 Ocak tarihidir. Bu nedenle Bocuk en düşük sıcaklığın yaşandığı günden 14 gün öncesini ifade etmektedir. Soğuk bir dönemin başlangıcında yaşanan ani soğuk hava sokuluşları böyle bir günün tanımlanmasına ortam hazırlamıştır. Bu gün sonrasında havanın soğumaya devam ettiği görülmektedir.
+
+Tahta Atımı
+Tahta Atımı 18 Ocak tarihinde yaşanan soğuk gün olarak belirlenmiştir. Diğer takvimlerde bulunmayan Tahta Atımı, tarihi Uzunköprü halk takviminde kullanılmaktadır. Tahta Atımı, diğer bir ifade ile Haç Atımı olarak da tanımlanmaktadır. Balkanların değişik yerlerinden bu sahaya göç eden toplulukların kültürel bir yansıması olduğu düşünülmektedir. Bölge halkının, daha önce yaşadıkları yerlerdeki Hıristiyan kültürünün bir etkisi olarak ifade edilebilir. Bu gün; nehre atılan bir tahta parçasının ya da “Haç”ın donacağı kadar soğukların yaşandığı bir günü ifade etmek için kullanılmaktadır. Tahta Atımı da, Bocukta olduğu gibi Zemheri dönemi içinde soğuk bir günü tanımlar. Bununla birlikte en soğuk günden 4-5 gün öncesini işaret etmektedir. Tahta Atımı gününde de Bocukta olduğu gibi bir kayma olmakla birlikte, bu kayma Tahta Atımında Bocuk’tan daha azdır. Diğer bir ifade ile Tahta Atımı en soğuk günü ifade etmesi açısından yaşanana daha yakındır.
+Not: ” Hristiyan-Ortodoks inancında Hz.İsa’nın Ürdün Nehrinde vaftiz edilişinin anısına her yıl 6 Ocak tarihinde altın Haç deniz atılarak gençlerin yüzerek denizden çıkarması ile ” Denizden Haç Çıkarma Töreni” düzenlenir.
+
+Cemreler Günleri
+Birinci Cemre (havaya, 20 Şubat)
+İkinci Cemre (suya, 27 Şubat)
+Üçüncü Cemre (toprağa, 6 Mart) şeklinde tanımlanır.
+
+Sırasıyla hava, su ve toprağın ısınması olarak algılanır. Her biri bir sıcak gün olarak tanımlanır. Cemre günlerinin, halk tarafından ayrı ayrı günleri ifade edecek şekilde kullanılmasına rağmen aslında bir dönemi ifade etmektedir. Soğuk bir dönem sonrasında sıcak hava sokuluşlarının belirginleştiği bir süreçtir. Halk takviminde cemrenin, birincisinde havaya, ikincisinde suya ve üçüncüsünde toprağa düştüğü kabul edilmektedir. Buradaki düşme kavramı belirtilen bu ortamlarda sırası ile ısınmanın gerçekleştiğinin ifade edilmesidir.
+
+Cemre günleri dönem olarak değerlendirildiğinde, ısınma ile ilişki kurmak mümkündür. Bununla birlikte Cemre günleri tek tek belirtilen tarihler ile ilgili olarak değerlendirildiğinde, anlamlı bir sonuç çıkarmak zordur.
+
+Kocakarı Soğukları
+Mart ayında yaşanan 7-8 günlük şiddetli soğukları ifade etmektedir. Uzunköprü’de halk takviminde Kocakarı Soğukları’nın diğer takvimlere göre iki gün önce başladığı ifade edilmektedir.
+Mart ayı ortalarını ifade eden Kocakarı Soğukları dönemi genel hatları ile bir ısınmanın yaşandığı aşamada yer almaktadır. Bu durumun yaygın bilinen “Mart kapıdan baktırır, kazma kürek yaktırır” atasözünün farklı bir şekilde yansımasıdır.
+
+Mart Dokuzu
+Başka bir sözle “Babo Günleri” olarak da bilinen Mart Dokuzu günleri yine mart ayında yaşanan şiddetli soğuklardır. Mart Dokuzu da Mart ayının ikinci yarısındaki soğuk havaları ifade etmektedir. Bununla birlikte sürenin uzadığı ve sokulan soğuk havanın Kocakarı Soğuklarına göre daha az şiddetli olduğunu görülmektedir.
+
+Aprilin Beşi
+Diğer takvimlerde tanımlanmayan bu dönem Uzunköprü halk takviminde 13-18 Nisan tarihleri arasına karşılık gelmektedir. Aprilin Beşi genel olarak ısınma döneminde beklenmedik soğukların yaşandığı günler olarak ifade edilir. Bu dönemde yaşanan soğuk hava akımları tarım ekonomisinin egemen olduğu Uzunköprü’de “Kork aprilin beşinden, öküzü ayırır eşinden” şeklinde ifade edilen atasözünün şekillenmesine neden olmuştur. Tarlada işlerin yapılmaya başlandığı dönemde yaşanan ani soğukların toprağın işlenmesinde kullanılan öküzlerin ölümüne neden olabilecek kadar şiddetli olduğu düşüncesi yaygındır. Bu dönemin sonuna kadar bütün sıcaklıklar yıllık ortalamanın altındadır. Aprilin Beşi de belirgin sıcaklık artışlarının yaşandığı dönemde bulunmaktadır.
+
+Hıdrellez
+Hıdrellez hem diğer takvimlerde hem de Uzunköprü halk takviminde belirtilmektedir. Hıdrellez tarihi olarak 6 Mayıs bilinir. Hıdrellez aslında belirli sıcaklık özelliği gösteren gün ya da dönem değildir. Soğuk bir dönem sonrasında sıcaklıkların artmaya başladığı bir tarih olarak tanımlanır (yaz günleri başlangıcı). Bununla birlikte hıdrellez sonrası yüksek sıcaklık basamaklarının etki oranındaki belirgin artış dikkat çekmektedir. Bu durum Hıdrellezin yaz başlangıcı olarak algılanmasının sıcaklık verilerinin analizi sonuçları ile de desteklendiğini ifade eder.
+
+Ağustos Sıcağı
+Takvimlerde Eyyam-ı Bahur olarak da ifade edilir. Şiddetli sıcakların yaşandığı bir dönem olarak bilinen Ağustos Sıcağı Uzunköprü halk takviminde de kullanılmamaktadır. Eyyam-ı Bahur 1-8 Ağustos tarihleri arasında yaşandığı ifade edilen şiddetli sıcakları tanımlamak için kullanılmaktadır. Halk takviminde yaz döneminde yaşanan şiddetli sıcakları ifade etmek için Ağustos Sıcağı veya Harman Sıcağı kavramları kullanılmaktadır. Uzunköprü Halk Takviminde Ağustos Sıcağı kavramı 15 Temmuz-15 Ağustos tarihleri arasındaki dönemi ifade etmektedir. Ağustos sıcağı dönemi Eyyam-ı Bahur dönemini de kapsamaktadır. Bu nedenle takvimlerde Eyyam-ı Bahur olarak belirtilen dönemin halk takviminde genişletilerek Ağustos Sıcağı olarak ifade edildiği düşünülmektedir.
+
+Zemheri nasıl düşük sıcaklıkların doruk noktalarda yaşandığı dönem ise, Ağustos Sıcağı da yüksek sıcaklıkların en belirgin şekilde yaşandığı dönemi ifade etmektedir. Ağustos Sıcağı (15 Ağustos) sonrasında ise sıcaklık değerlerinde belirgin bir düşüş yaşanmaktadır. Bu durum halk arasında kullanılan “Ağustosun on beşi yaz, onbeşi kış” ifadesini doğrular bir şekilde yaklaşık 15 Ağustos dan itibaren sıcaklık değerlerinde belirgin bir düşüş olduğu saptanmıştır.
+
+Pastırma Yazı
+Pastırma yazı soğuk döneme geçişin yaşandığı Kasım ayında yaşanan mevsimsiz sıcakları ifade etmek için kullanılmaktadır. Pastırma Yazı, diğer takvimlerde 11-26 Kasım, Uzunköprü halk takvimlerinde ise 1-30 Kasım arası yaşanan mevsimsiz yüksek sıcaklardır. Uzunköprü Halk takvimindeki Pastırma Yazı dönemi diğer takvimlerdekine göre daha geniş tutulmuştur. Halkın kasım ayını kapsayacak şekilde tanımladığı Pastırma Yazı soğuk döneme doğru gidişte ani sıcak hava baskınlarını ifade etmektedir. Toplumda yazdan kalma günler olarak tanımlanan dönemdir. Bu dönemde yaklaşık olarak 15 Ağustos’tan başlayarak devam eden sıcaklık düşüşü yaşanmaktadır. Pastırma Yazı döneminde sıcaklık düşüşünde geçici bir duraklama gözlenmektedir. Pastırma Yazı sonrasında sıcaklık düşüşü daha da belirginleşerek devam etmektedir. Diğer taraftan Pastırma Yazı sonrasında düşük sıcaklık basamaklarında belirgin artışlar gözlenmektedir.

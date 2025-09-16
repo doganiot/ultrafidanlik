@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ isci.ad_soyad }} - İşçi Detay - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-user"></i> {{ isci.ad_soyad }}
+                    </h1>
+                    <p class="text-muted mb-0">{{ isci.get_uzmanlik_display }} - {% if isci.aktif %}Aktif{% else %}Pasif{% endif %}</p>
+                </div>
+                <a href="{% url 'main:isci_listesi' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> İşçi Listesine Dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- İşçi Bilgileri -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-id-card"></i> İşçi Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Ad Soyad: <span class="badge bg-primary">{{ isci.ad_soyad }}</span></h6>
+                            <h6>Uzmanlık: <span class="badge bg-info">{{ isci.get_uzmanlik_display }}</span></h6>
+                            <h6>Durum: <span class="badge bg-{{ isci.aktif|yesno:'success,secondary' }}">{{ isci.aktif|yesno:'Aktif,Pasif' }}</span></h6>
+                        </div>
+                        <div class="col-md-6">
+                            {% if isci.telefon %}
+                            <h6>Telefon: <a href="tel:{{ isci.telefon }}" class="text-decoration-none">{{ isci.telefon }}</a></h6>
+                            {% endif %}
+                            <h6>İşe Başlama: {{ isci.ise_baslama_tarihi|date:"d.m.Y" }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- İstatistikler -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-chart-bar"></i> İş İstatistikleri
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="h3 mb-2 text-primary">{{ toplam_is }}</div>
+                    <small class="text-muted">Toplam İş</small>
+
+                    <div class="h3 mb-2 text-success">{{ tamamlanan_is }}</div>
+                    <small class="text-muted">Tamamlanan</small>
+
+                    <div class="h3 mb-2 text-warning">{{ devam_eden_is }}</div>
+                    <small class="text-muted">Devam Eden</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- İş Geçmişi -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-tasks"></i> İş Geçmişi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if isler %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>İş Başlığı</th>
+                                    <th>Parsel</th>
+                                    <th>Durum</th>
+                                    <th>Başlama Tarihi</th>
+                                    <th>Bitiş Tarihi</th>
+                                    <th>Tahmini Süre</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for is_obj in isler %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ is_obj.baslik }}</strong>
+                                        <br><small class="text-muted">{{ is_obj.aciklama|truncatechars:50 }}</small>
+                                    </td>
+                                    <td>
+                                        {% if is_obj.parsel %}
+                                            <a href="{% url 'main:parsel_detay' is_obj.parsel.id %}" class="text-decoration-none">
+                                                Parsel {{ is_obj.parsel.parsel_no }}
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ is_obj.durum|yesno:'success,warning,secondary' }}">
+                                            {{ is_obj.get_durum_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if is_obj.baslama_tarihi %}
+                                            {{ is_obj.baslama_tarihi|date:"d.m.Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if is_obj.bitis_tarihi %}
+                                            {{ is_obj.bitis_tarihi|date:"d.m.Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ is_obj.tahmini_sure }} dk</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Bu işçiye henüz iş atanmamış</h5>
+                        <p class="text-muted">Yeni işler atamak için iş yönetim sayfasına gidin.</p>
+                        <a href="{% url 'main:is_ekle' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> İş Ekle
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

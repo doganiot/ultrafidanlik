@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Yeni İş Ekle - Ultra Fidanlık{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-success">
+                        <i class="fas fa-plus"></i> Yeni İş Ekle
+                    </h1>
+                    <p class="text-muted mb-0">İşçi ve parsel bazlı iş planlama</p>
+                </div>
+                <a href="{% url 'main:is_listesi' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> İş Listesine Dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- İş Ekleme Formu -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-tasks"></i> İş Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <!-- İş Başlığı -->
+                            <div class="col-md-6 mb-3">
+                                <label for="baslik" class="form-label">
+                                    <i class="fas fa-heading"></i> İş Başlığı <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="baslik" name="baslik"
+                                       required placeholder="İşin kısa başlığını girin">
+                            </div>
+
+                            <!-- İş Türü Seçimi -->
+                            <div class="col-md-6 mb-3">
+                                <label for="is_turu" class="form-label">
+                                    <i class="fas fa-tasks"></i> İş Türü <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="is_turu" name="is_turu" required>
+                                    <option value="">İş türü seçin...</option>
+                                    {% for is_turu in is_turleri %}
+                                    <option value="{{ is_turu.id }}">{{ is_turu.isim }} ({{ is_turu.get_kategori_display }})</option>
+                                    {% endfor %}
+                                </select>
+                                <small class="form-text text-muted">Fidanlık işlerinden uygun olanı seçin</small>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- İşçi Seçimi -->
+                            <div class="col-md-6 mb-3">
+                                <label for="isci" class="form-label">
+                                    <i class="fas fa-user"></i> İşçi <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="isci" name="isci" required>
+                                    <option value="">İşçi seçin...</option>
+                                    {% for isci in isciler %}
+                                    <option value="{{ isci.id }}">{{ isci.ad_soyad }} - {{ isci.get_uzmanlik_display }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- İlgili Parsel -->
+                            <div class="col-md-6 mb-3">
+                                <label for="parsel" class="form-label">
+                                    <i class="fas fa-map-marked-alt"></i> İlgili Parsel
+                                </label>
+                                <select class="form-select" id="parsel" name="parsel">
+                                    <option value="">Parsel seçin (opsiyonel)...</option>
+                                    {% for parsel in parseller %}
+                                    <option value="{{ parsel.id }}">
+                                        Parsel {{ parsel.parsel_no }} - {{ parsel.alan }}m² ({{ parsel.get_durum_display }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- İş Açıklaması -->
+                        <div class="mb-3">
+                            <label for="aciklama" class="form-label">
+                                <i class="fas fa-align-left"></i> İş Açıklaması <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="aciklama" name="aciklama" rows="3"
+                                      required placeholder="İşin detaylı açıklamasını girin"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <!-- İlgili Parsel -->
+                            <div class="col-md-6 mb-3">
+                                <label for="parsel" class="form-label">
+                                    <i class="fas fa-map-marked-alt"></i> İlgili Parsel
+                                </label>
+                                <select class="form-select" id="parsel" name="parsel">
+                                    <option value="">Parsel seçin (opsiyonel)...</option>
+                                    {% for parsel in parseller %}
+                                    <option value="{{ parsel.id }}">
+                                        Parsel {{ parsel.parsel_no }} - {{ parsel.alan }}m² ({{ parsel.get_durum_display }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Tahmini Süre -->
+                            <div class="col-md-6 mb-3">
+                                <label for="tahmini_sure" class="form-label">
+                                    <i class="fas fa-clock"></i> Tahmini Süre (dk) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" class="form-control" id="tahmini_sure" name="tahmini_sure"
+                                       min="1" max="1440" value="60" required>
+                                <small class="form-text text-muted">Dakika cinsinden girin (max 24 saat)</small>
+                            </div>
+                        </div>
+
+                        <!-- Form Butonları -->
+                        <div class="row">
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'main:is_listesi' %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i> İptal
+                                    </a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save"></i> İş Kaydını Oluştur
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bilgilendirme Kartı -->
+            <div class="card mt-4 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle"></i> İş Ekleme İpuçları
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li><strong>Zorunlu Alanlar:</strong> İş başlığı, iş türü, açıklama, işçi ve tahmini süre zorunludur.</li>
+                        <li><strong>İş Türü:</strong> Fidanlık işlerinden uygun olan türü seçin (bahçe bakımı, sulama, gübreleme vb.).</li>
+                        <li><strong>Parsel:</strong> İşin belirli bir parsel ile ilgili olması durumunda seçin.</li>
+                        <li><strong>Süre:</strong> İşin tamamlanması için gereken tahmini süreyi belirtin.</li>
+                        <li><strong>Otomatik Takip:</strong> İş başlatıldığında süre takibi otomatik başlar.</li>
+                        <li><strong>Uyarı Sistemi:</strong> Süre aşımı durumunda sistem otomatik uyarı verir.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form doğrulama ve geliştirmeler
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const sureInput = document.getElementById('tahmini_sure');
+
+    // Süre kontrolü
+    sureInput.addEventListener('input', function() {
+        const value = parseInt(this.value);
+        if (value < 1) {
+            this.value = 1;
+        } else if (value > 1440) {
+            this.value = 1440;
+        }
+    });
+
+    // Form gönderimi öncesi kontrol
+    form.addEventListener('submit', function(e) {
+        const baslik = document.getElementById('baslik').value.trim();
+        const isTuru = document.getElementById('is_turu').value;
+        const aciklama = document.getElementById('aciklama').value.trim();
+        const isci = document.getElementById('isci').value;
+        const sure = sureInput.value;
+
+        if (!baslik || !isTuru || !aciklama || !isci || !sure) {
+            e.preventDefault();
+            alert('Lütfen tüm zorunlu alanları doldurun!');
+            return false;
+        }
+
+        // Loading göstergesi
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+        submitBtn.disabled = true;
+    });
+
+    // İşçi değişikliğinde uzmanlık bilgisi göster
+    document.getElementById('isci').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.value) {
+            console.log('Seçilen işçi:', selectedOption.text);
+        }
+    });
+});
+</script>
+{% endblock %}
