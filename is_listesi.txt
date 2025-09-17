@@ -1,0 +1,39 @@
+Ultra Fidanlık İş Listesi
+=========================
+
+Arazi İşleri:
+- Ot alımı
+- Teris Serme
+- Teris Toplama
+- Demir Serme
+- Demir Toplama
+- Saksı Ot alımı
+- Saha Temizliği
+- Parsel Sürme
+
+Bakım İşleri:
+- Gübre verme
+- Mantar İlacı verme
+- Böcek ilacı verme
+- Sulama
+- Sulama Hattı çekme
+- Budama
+
+Fidan İşleri:
+- Tohum Ekimi
+- Fidan Sökümü
+- Repikaj
+- Kök Kesimi
+- Yastık yapmak
+
+Makine ve Araç İşleri:
+- Motorlu Tırpan
+
+Genel İşler:
+- Yemek yapma
+- Bina Temizliği
+- Atölye
+- Odun hazırma
+- Toprak Eleme
+- Toprak çıkarma
+- Dış Görev
