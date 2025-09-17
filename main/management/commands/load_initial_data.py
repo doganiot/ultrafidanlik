@@ -121,6 +121,7 @@ class Command(BaseCommand):
             {'ad_soyad': 'Ünal YAĞCI', 'uzmanlik': 'makine_operatoru', 'telefon': '0548-XXX-XXXX'},
             {'ad_soyad': 'Baran KELEŞOĞLU', 'uzmanlik': 'beden_isci', 'telefon': '0549-XXX-XXXX'},
             {'ad_soyad': 'Caner', 'uzmanlik': 'beden_isci', 'telefon': '0550-XXX-XXXX'},
+            {'ad_soyad': 'Mehmet Yılmaz', 'uzmanlik': 'gecici_kadrolu', 'telefon': '0551-XXX-XXXX'},
         ]
 
         for isci_data in isciler_data:

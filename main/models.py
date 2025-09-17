@@ -116,6 +116,7 @@ class Isci(models.Model):
         ('ustalik', 'Ustalık'),
         ('makine_operatoru', 'Makine Operatörü'),
         ('yonetici', 'Yönetici'),
+        ('gecici_kadrolu', 'Geçici Kadrolu İşçi'),
     ]
 
     ad_soyad = models.CharField(max_length=100, verbose_name="Ad Soyad")
