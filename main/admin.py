@@ -31,6 +31,18 @@ class IsciAdmin(admin.ModelAdmin):
     list_filter = ['uzmanlik', 'aktif']
     search_fields = ['ad_soyad', 'telefon']
 
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == 'uzmanlik':
+            # Uzmanlık alanının choices'larını manuel olarak belirle
+            kwargs['choices'] = (
+                ('beden_isci', 'Beden İşçi'),
+                ('ustalik', 'Ustalık'),
+                ('makine_operatoru', 'Makine Operatörü'),
+                ('yonetici', 'Yönetici'),
+                ('gecici_kadrolu', 'Geçici Kadrolu İşçi'),
+            )
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
+
 # İş türü admin
 @admin.register(IsTuru)
 class IsTuruAdmin(admin.ModelAdmin):
